@@ -12,7 +12,7 @@ namespace Khepri
     {
         public const string Guid = "local.khepri";
         public const string Name = "Khepri";
-        public const string Version = "0.6.0";
+        public const string Version = "0.7.0";
 
         private readonly List<Action> _writeBack = new List<Action>();
 
@@ -68,9 +68,13 @@ namespace Khepri
             s.PlannerGoal = goal.Value;
             s.DataDir = Paths.ConfigPath;
             _writeBack.Add(() => goal.Value = s.PlannerGoal);
+            ConfigEntry<string> plan = Config.Bind("Planner", "Plan", "", "A plan from the dashboard's list to follow instead of the goal's own pick (its id, e.g. skin or max). Empty = the goal decides. Set with the Follow buttons on the dashboard.");
+            s.PlannerPlan = plan.Value ?? "";
+            _writeBack.Add(() => plan.Value = s.PlannerPlan);
 
             s.ShowOverlay = Toggle("Overlay", "Visible", true, "Show the Khepri window.", () => s.ShowOverlay);
             s.Collapsed = Toggle("Overlay", "Collapsed", false, "Compact window (status titles only).", () => s.Collapsed);
+            s.GuideCard = Toggle("Overlay", "Guide", true, "Show the guide's next step, plan and time bonus as a card in the Khepri window.", () => s.GuideCard);
             s.UiScale = F("Overlay", "Scale", 1f, "Window size multiplier (scales with screen height on top of this).");
             s.WindowX = Number("Overlay", "X", 24f, "Window position (saved automatically when you drag it).", () => s.WindowX);
             s.WindowY = Number("Overlay", "Y", 24f, "Window position (saved automatically when you drag it).", () => s.WindowY);

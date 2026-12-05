@@ -1,7 +1,7 @@
 // Offline harness: runs Khepri's real strategy engine (PrestigeLab + Planner + Strategy, compiled from the plugin's
 // own sources) and the game's own PrestigeScorer against a save exported by sim/export_lab.py, or a synthetic pyramid.
-// Usage: Harness save <in.json> <out.json> [crew] [rates p,po,gl,go] [goal]
-//        Harness fresh <bricks> <out.json> [crew] [rates] [goal]
+// Usage: Harness save <in.json> <out.json> [crew] [rates p,po,gl,go] [goal] [plan]
+//        Harness fresh <bricks> <out.json> [crew] [rates] [goal] [plan]
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -59,9 +59,10 @@ namespace Khepri
             int crew = args.Length > 3 ? int.Parse(args[3]) : 1;
             double[] rates = (args.Length > 4 ? args[4] : "0,0,0,0").Split(',').Select(x => double.Parse(x, CultureInfo.InvariantCulture)).ToArray();
             string goal = args.Length > 5 ? args[5] : "prestige";
+            string pin = args.Length > 6 && args[6] != "auto" ? args[6] : "";
 
-            var q = new LabInput { goal = goal, rules = PrestigeRules.Defaults(), ratePerMin = rates, anyRatePerMin = rates.Max() };
-            var s = new Snapshot { ok = true, host = true, phase = "Building", version = "0.6.0", goal = goal, layerCount = 26, coinMult = 1, dryMult = 1, refineMult = 1 };
+            var q = new LabInput { goal = goal, pin = pin, rules = PrestigeRules.Defaults(), ratePerMin = rates, anyRatePerMin = rates.Max() };
+            var s = new Snapshot { ok = true, host = true, phase = "Building", version = "0.7.0", goal = goal, pin = pin, layerCount = 26, coinMult = 1, dryMult = 1, refineMult = 1 };
             var owned = new Dictionary<string, int>();
             var carvings = new List<PrestigeCarving>();
             double active;

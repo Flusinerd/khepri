@@ -9,6 +9,7 @@ namespace Khepri
         public string Detail;
         public Tone Tone;
         public float Bar = -1f;   // 0..1 progress bar, or -1 for none
+        public string Tag;        // text for the tag on the right (null = the tone's word)
 
         public static Line Active(string title, string detail, float bar = -1f) =>
             new Line { Title = title, Detail = detail, Tone = Tone.Active, Bar = bar };

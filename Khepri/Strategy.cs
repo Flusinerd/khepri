@@ -74,6 +74,12 @@ namespace Khepri
         public long planTotal, nowTotal;
         public double planMinutes = -1, planTierMult = 1;
         public bool planRough;
+        public double planBuildMinutes, planCarveMinutes;   // the plan's two clocks: making and laying, and carving beside it
+        public bool pinned;                             // the plan was picked by hand on the dashboard, not by the goal
+        public bool pinLost;                            // a picked plan is not on the list right now: the goal decides meanwhile
+        public string goalPlanId, goalPlan;             // what the goal itself would follow
+        public long goalPlanTotal;
+        public double goalPlanMinutes = -1;
         public List<Pillar> pillars = new List<Pillar>();
         public List<GuideAction> next = new List<GuideAction>();
         public List<GuidePhase> phases = new List<GuidePhase>();
@@ -237,6 +243,27 @@ namespace Khepri
             g.planTierMult = best.tierMult;
             g.planBlocker = best.blocker;
             g.planWaits = best.waits;
+            g.planBuildMinutes = best.buildMinutes;
+            g.planCarveMinutes = best.carveMinutes;
+            Scenario wish = pv.scenarios.FirstOrDefault(x => x.goalPick);
+            if (wish != null) { g.goalPlanId = wish.id; g.goalPlan = wish.title; g.goalPlanTotal = wish.total; g.goalPlanMinutes = wish.minutes; }
+            g.pinLost = pv.pinMissing;
+            if (pv.pin != null)
+            {
+                g.pinned = true;
+                string versus;
+                if (wish == null || wish.id == best.id) versus = $"It is also what \"{g.goalTitle}\" picks.";
+                else
+                {
+                    long gap = wish.total - best.total;
+                    double spare = wish.minutes - best.minutes;
+                    string score = gap == 0 ? "the same score" : (gap > 0 ? "+" : "-") + Short(Math.Abs(gap));
+                    string time = Math.Abs(spare) < 1 ? "in the same time" : Planner.Dur(Math.Abs(spare) * 60) + (spare > 0 ? " longer" : " sooner");
+                    versus = $"\"{g.goalTitle}\" would follow \"{wish.title}\" instead: {score}, {time}.";
+                }
+                g.summary = $"Your pick: about {best.total:N0}, grade {best.grade} ({best.rank}). {best.blurb} {versus}";
+                return;
+            }
             switch (g.goal)
             {
                 case "speed": g.summary = $"{best.blurb} It crowns at about {best.total:N0}, grade {best.grade}."; break;
@@ -579,13 +606,30 @@ namespace Khepri
                     });
 
                 if (best.carve > 0 && pv.canCarve)
+                {
+                    // Carving runs beside the line. It only costs time when it is the slower of the two: then say
+                    // what would bring it level.
+                    double per = Math.Max(0.1, pv.carvePerMin);
+                    string assumed = pv.carveMeasured ? "" : " (assumed: none measured yet)";
+                    bool slow = best.buildMinutes > 1 && best.carveMinutes > best.buildMinutes * 1.05;
+                    string pace;
+                    if (slow)
+                    {
+                        double want = best.carve / best.buildMinutes;
+                        int presses = Math.Max(1, (int)Math.Ceiling((want - per) / 12.0));
+                        pace = $"Carving is the slow part of this plan: the bricks take {Planner.Dur(best.buildMinutes * 60)} to make and lay, the carvings {Planner.Dur(best.carveMinutes * 60)} at {per:0.#} a minute{assumed}. {want:0.#} a minute keeps pace: {presses} more Printing Press{(presses == 1 ? "" : "es")} at 32 rpm (12 a minute each). A player with the scribe bot on a bench adds about 6.";
+                    }
+                    else
+                        pace = $"At {per:0.#} carvings a minute{assumed} that is {Planner.Dur(best.carve / per * 60)} of carving" + (best.buildMinutes > 1 ? $", inside the {Planner.Dur(best.buildMinutes * 60)} the bricks take: the carving keeps pace." : ".") + " Each Printing Press adds 6 a minute on a shaft (12 at 32 rpm), a player with the scribe bot on a bench about 6.";
                     a.Add(new GuideAction
                     {
-                        id = "carve", kind = "carve", tone = "gold",
+                        id = "carve", kind = "carve", tone = slow ? "warn" : "gold",
                         title = $"Carve {best.carve:N0} bricks before they are placed",
-                        detail = (jobs.Any(j => j.ringCarve > 0) ? "Every edge brick of the plan carries a frieze pattern. " : "") + $"At {pv.carvePerMin:0.#} carvings a minute that is {Planner.Dur(best.carve / Math.Max(0.1, pv.carvePerMin) * 60)} of carving. Each Printing Press adds 6 a minute on a shaft (12 at 32 rpm), a player with the scribe bot on a bench about 6.",
+                        detail = (jobs.Any(j => j.ringCarve > 0) ? "Every edge brick of the plan carries a frieze pattern. " : "") + pace,
+                        tag = slow ? "costs " + Planner.Dur((best.carveMinutes - best.buildMinutes) * 60) : null,
                         need = best.carve,
                     });
+                }
 
                 if (pv.crew > 1 && best.soloTotal > best.total * 1.01)
                     a.Add(new GuideAction

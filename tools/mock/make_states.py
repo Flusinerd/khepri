@@ -23,14 +23,27 @@ STATES = {
 }
 GOALS = ("prestige", "tier", "rank", "speed")
 
-if not os.path.isfile(DLL):
-    sys.exit("Harness not built: run  dotnet build -c Release  in " + os.path.normpath(HARNESS))
-os.makedirs(OUT, exist_ok=True)
-for name, (mode, what, crew, rates) in STATES.items():
+
+def built():
+    return os.path.isfile(DLL)
+
+
+def make(name, goal, out, plan=""):
+    """Runs the harness for one state. plan = a plan id to follow instead of the goal's pick."""
+    mode, what, crew, rates = STATES[name]
     if mode == "save" and not os.path.isfile(what):
-        print("skipped", name, "(no save.json: export one with tools/sim/export_lab.py)")
-        continue
-    for goal in GOALS:
-        out = os.path.join(OUT, "%s_%s.json" % (name, goal))
-        subprocess.run(["dotnet", DLL, mode, what, out, str(crew), rates, goal], check=True, stdout=subprocess.DEVNULL)
-    print("made", name)
+        return False
+    args = ["dotnet", DLL, mode, what, out, str(crew), rates, goal]
+    if plan:
+        args.append(plan)
+    subprocess.run(args, check=True, stdout=subprocess.DEVNULL)
+    return True
+
+
+if __name__ == "__main__":
+    if not built():
+        sys.exit("Harness not built: run  dotnet build -c Release  in " + os.path.normpath(HARNESS))
+    os.makedirs(OUT, exist_ok=True)
+    for name in STATES:
+        ok = all([make(name, goal, os.path.join(OUT, "%s_%s.json" % (name, goal))) for goal in GOALS])
+        print("made" if ok else "skipped", name, "" if ok else "(no save.json: export one with tools/sim/export_lab.py)")

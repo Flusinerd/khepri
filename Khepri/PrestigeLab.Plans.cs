@@ -39,6 +39,7 @@ namespace Khepri
             v.unlockAt = q.unlockAt;
             v.chiselSeconds = q.chiselSeconds;
             v.carvePerMin = q.carvePerMin > 0.01 ? q.carvePerMin : q.carveDefault;
+            v.carveMeasured = q.carvePerMin > 0.01;
 
             // ---- what one player online at the crowning would make of the pyramid as it stands
             PrestigeInputs alone = q.inputs;
@@ -73,13 +74,21 @@ namespace Khepri
             recipes.Add(new Recipe { id = "max", title = "Everything", blurb = "Golden Skin with friezes; every brick still to place is golden and carved as soon as that can be done.", ring = 3, inner = 3, retrofit = 3, tip = true, cap = true, friezeRing = true, carveAll = true });
 
             var byId = new Dictionary<string, Recipe>();
-            var seen = new HashSet<string>();
+            var seen = new Dictionary<string, Scenario>();     // by signature: plans that come out the same share a row
+            var shown = new Dictionary<string, Scenario>();    // by recipe id: the row that stands for it
+            bool Add(Scenario s, bool always = false)
+            {
+                string sig = Signature(s);
+                if (seen.TryGetValue(sig, out Scenario twin) && !always) { shown[s.id] = twin; return false; }
+                if (twin == null) seen[sig] = s;
+                shown[s.id] = s;
+                v.scenarios.Add(s);
+                return true;
+            }
             foreach (Recipe rc in recipes)
             {
-                Scenario s = Evaluate(q, r, rc, carved, scale);
                 byId[rc.id] = rc;
-                if (!seen.Add(Signature(s)) && rc.id != "asnow") continue;   // identical to an earlier plan
-                v.scenarios.Add(s);
+                Add(Evaluate(q, r, rc, carved, scale), rc.id == "asnow");
             }
 
             // ---- the richest plan that still crowns inside each time tier ahead
@@ -90,23 +99,32 @@ namespace Khepri
                 string id = "fit" + slot++;
                 Recipe fit = Fit(q, r, byId, carved, scale, d.Value / 60.0 * 0.95, id, d.Key);
                 if (fit == null) continue;
-                Scenario s = Evaluate(q, r, fit, carved, scale);
-                if (!seen.Add(Signature(s))) continue;
                 byId[id] = fit;
-                v.scenarios.Add(s);
+                Add(Evaluate(q, r, fit, carved, scale));
             }
 
             // ---- the least work that still reaches the best grade any plan reaches
             Recipe reach = Reach(q, r, byId, v.scenarios, carved, scale, out Scenario reached);
-            if (reach != null && seen.Add(Signature(reached)))
+            if (reach != null)
             {
                 byId[reach.id] = reach;
-                v.scenarios.Add(reached);
+                Add(reached);
             }
 
             Scenario cur = v.scenarios[0];
             cur.current = true;
+            double ranHours = v.activeSeconds / 3600.0;
+            foreach (Scenario s in v.scenarios)
+                if (s.minutes >= 0 && ranHours + s.minutes / 60.0 > 0.05) s.perHour = (long)Math.Round(s.total / (ranHours + s.minutes / 60.0));
+
+            // ---- which plan to follow: the goal's pick, unless the player chose one from the list
             Scenario pick = Pick(v.scenarios, q.goal, r, scale, v.tierMult);
+            if (pick != null) pick.goalPick = true;
+            if (!string.IsNullOrEmpty(q.pin))
+            {
+                if (shown.TryGetValue(q.pin, out Scenario chosen)) { pick = chosen; v.pin = q.pin; }   // the row may be a twin that came out the same
+                else v.pinMissing = true;
+            }
             if (pick != null)
             {
                 pick.best = true;
@@ -138,9 +156,12 @@ namespace Khepri
                     return all.Where(s => s.total >= bar).OrderBy(s => s.minutes).First();
                 }
                 case "tier":
-                    // The richest plan that still crowns inside the time tier the team is in.
-                    return all.Where(s => s.tierMult >= tierNow - 1e-6).OrderByDescending(s => s.total).FirstOrDefault()
-                           ?? all.OrderByDescending(s => s.total).First();
+                {
+                    // The richest plan that still crowns inside the time tier the team is in. When no plan makes that
+                    // any more, inside the best tier a plan still reaches: the bonus is kept as far as it can be.
+                    double keep = Math.Min(tierNow, all.Max(s => s.tierMult));
+                    return all.Where(s => s.tierMult >= keep - 1e-6).OrderByDescending(s => s.total).First();
+                }
                 default:
                     return all.OrderByDescending(s => s.total).First();
             }
@@ -358,10 +379,12 @@ namespace Khepri
                     minutes += needAt[st, k] / rate;
                 }
             minutes += s.chisel * q.chiselSeconds / 60.0;
+            s.buildMinutes = Math.Round(minutes, 1);
             if (s.carve > 0)
             {
                 double perMin = q.carvePerMin;
                 if (perMin <= 0.01) { perMin = Math.Max(1, q.carveDefault); s.roughTime = true; }
+                s.carveMinutes = Math.Round(s.carve / perMin, 1);
                 minutes = Math.Max(minutes, s.carve / perMin);
             }
             s.minutes = minutes;

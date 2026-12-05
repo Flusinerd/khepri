@@ -38,6 +38,9 @@ namespace Khepri
         public string blocker;              // what has to be bought before it can start (null = nothing)
         public string waits;                // what it waits for on the way (a kind that unlocks later)
         public bool best, current;
+        public bool goalPick;               // what the chosen goal would follow (differs from best while a plan is pinned)
+        public double buildMinutes, carveMinutes;   // the two clocks behind minutes: making and laying, and carving beside it
+        public long perHour;                // score per active hour of the whole run when this plan crowns
         public List<LayerJob> jobs;         // what it asks of each layer (only kept on the chosen plan)
         public long soloTotal;              // the chosen plan's score if only one player is online at the crowning
         public string soloTier;
@@ -104,12 +107,15 @@ namespace Khepri
         public double[] ratePerMin = new double[4];
         public List<ShellLayer> shell = new List<ShellLayer>();
         public List<Scenario> scenarios = new List<Scenario>();
+        public string pin;                  // the plan the player chose to follow (null = the goal decides)
+        public bool pinMissing;             // a plan was chosen, but it is not on the list right now
         public List<Objective> objectives = new List<Objective>();
         public double ms;
 
         public int currentLayer, layers;
         public int holes;                   // chiselled-out cells in layers below the one in work
         public double carvePerMin, chiselSeconds;
+        public bool carveMeasured;          // carvePerMin was measured (false = the default pace is assumed)
         public long soloTotal;              // today's score with one player online at the crowning
         public string soloTier;
         public double soloTierMult = 1, soloTierLeft = -1;
@@ -139,6 +145,7 @@ namespace Khepri
         public bool canCarve, canChisel;
         public int baselineKind = -1;                 // what the team mostly places right now (-1 = read it off the layer in work)
         public string goal = "prestige";
+        public string pin;                  // plan id the player chose to follow instead of the goal's pick
         public int currentLayer, placed;
         public long[] unlockAt = new long[4];         // bricks placed from which each kind can be made (0 = already)
         public long carveAt, chiselAt;                // the same for carving and chiselling

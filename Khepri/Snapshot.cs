@@ -13,6 +13,7 @@ namespace Khepri
         public string phase;
         public double session;          // seconds Khepri has watched this pyramid
         public string goal;
+        public string pin;                  // plan id the player follows instead of the goal's pick ("" = the goal decides)
 
         public long coins;
         public int placed;

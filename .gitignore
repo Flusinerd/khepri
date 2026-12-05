@@ -10,3 +10,4 @@ __pycache__/
 
 # harness output written while testing
 tools/harness/out*.json
+tools/mock/states/pin/

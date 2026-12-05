@@ -30,6 +30,7 @@ namespace Khepri
         private ReEnterBot _reEnter;
 
         private readonly List<Line> _lines = new List<Line>();
+        private Line _guideLine;            // the guide's next step for the window (rebuilt with every snapshot)
         private readonly KhepriUi _ui = new KhepriUi();
 
         // UI mode: frees the mouse (through the game's own CursorController, like its menus do)
@@ -128,15 +129,63 @@ namespace Khepri
             if (line != null) _lines.Add(line);
         }
 
+        /// <summary>The guide in one card for the in-game window: what to do next, the plan it belongs to, the time bonus.</summary>
+        private static Line GuideLine(Snapshot s)
+        {
+            Guide g = s.guide;
+            if (g == null || !s.ok || g.next.Count == 0) return null;
+            using (InvariantScope.Enter())
+            {
+                GuideAction a = g.next[0];
+                PrestigeView p = s.prestige != null && s.prestige.ready ? s.prestige : null;
+                var d = new List<string>();
+                if (g.planId != null) d.Add($"Plan: {g.title} · {Strategy.Short(g.planTotal)} ({g.planGrade}){(g.pinned ? " · your pick" : "")}");
+                if (p != null && p.tierLeft > 0) d.Add($"{p.tier} x{p.tierMult:0.##} · {Planner.Dur(p.tierLeft)} left");
+                if (g.next.Count > 1) d.Add("Then: " + g.next[1].title);
+                string title = a.title.Length > 38 ? a.title.Substring(0, 37).TrimEnd() + "…" : a.title;
+                return new Line
+                {
+                    Title = "Next: " + title,
+                    Detail = string.Join("\n", d),
+                    Tone = a.tone == "danger" || a.tone == "warn" ? Tone.Warn : Tone.Info,
+                    Bar = a.need > 1 ? Mathf.Clamp01((float)a.have / a.need) : -1f,
+                    Tag = p != null ? $"{p.grade} {Strategy.Short(p.total)}" : "GUIDE",
+                };
+            }
+        }
+
+        /// <summary>A plan id as the dashboard sends it: short, lower-case letters and digits (or empty for "the goal decides").</summary>
+        private static bool IsPlanId(string id)
+        {
+            if (id.Length > 16) return false;
+            foreach (char ch in id)
+                if (!(ch >= 'a' && ch <= 'z') && !(ch >= '0' && ch <= '9')) return false;
+            return true;
+        }
+
         private void TickPlanner()
         {
             while (_dash.Commands.TryDequeue(out var c))
             {
-                if (c.cmd == "goal" && Array.IndexOf(Planner.Goals, c.arg) >= 0 && c.arg != S.PlannerGoal)
+                if (c.cmd == "plan")
                 {
-                    S.PlannerGoal = c.arg;
-                    Log("Planner goal: " + Planner.TitleOf(c.arg));
-                    _nextSnapshot = 0f;
+                    string id = c.arg == null || c.arg == "auto" ? "" : c.arg;
+                    if (id != S.PlannerPlan && IsPlanId(id))
+                    {
+                        S.PlannerPlan = id;
+                        Log(id.Length == 0 ? "Planner follows the goal again" : "Planner follows plan: " + id);
+                        _nextSnapshot = 0f;
+                    }
+                }
+                else if (c.cmd == "goal" && Array.IndexOf(Planner.Goals, c.arg) >= 0)
+                {
+                    if (S.PlannerPlan.Length > 0) { S.PlannerPlan = ""; _nextSnapshot = 0f; }   // picking a goal hands the choice back to it
+                    if (c.arg != S.PlannerGoal)
+                    {
+                        S.PlannerGoal = c.arg;
+                        Log("Planner goal: " + Planner.TitleOf(c.arg));
+                        _nextSnapshot = 0f;
+                    }
                 }
             }
             if (Time.unscaledTime < _nextSnapshot) return;
@@ -146,16 +195,19 @@ namespace Khepri
             {
                 snap = _data.Read();
                 snap.plan = Planner.Make(snap, S.PlannerGoal);
-                if (snap.ok && _data.Pyramid != null) snap.prestige = _feed.Tick(_data.Pyramid, snap, S.PlannerGoal, Log);
+                if (snap.ok && _data.Pyramid != null) snap.prestige = _feed.Tick(_data.Pyramid, snap, S.PlannerGoal, S.PlannerPlan, Log);
                 snap.guide = Strategy.Make(snap, S.PlannerGoal);
+            _guideLine = GuideLine(snap);
             }
             catch (Exception e)
             {
                 snap = new Snapshot { ok = false, why = "Read failed: " + e.Message };
+                _guideLine = null;
                 if (Time.unscaledTime > _nextReadError) { _nextReadError = Time.unscaledTime + 30f; Log("Planner read failed: " + e); }
             }
             snap.version = Version;
             snap.goal = S.PlannerGoal;
+            snap.pin = S.PlannerPlan;
             _dash.PublishState(Newtonsoft.Json.JsonConvert.SerializeObject(snap));
         }
 
@@ -234,7 +286,7 @@ namespace Khepri
         {
             if (!S.ShowOverlay) return;
             bool interactive = _uiMode || Cursor.visible; // also clickable while a game menu has the cursor
-            _ui.Draw(S, _lines, IsHost(), _uiMode, interactive, Log);
+            _ui.Draw(S, _lines, S.GuideCard ? _guideLine : null, IsHost(), _uiMode, interactive, Log);
         }
     }
 }

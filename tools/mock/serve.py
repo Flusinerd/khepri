@@ -10,27 +10,40 @@ Usage: python serve.py [dashboard.html] [states dir] [port]
                none                      pyramid loaded, first score not in yet
                off                       no pyramid
   /api/state   the current state for the current goal (the goal buttons on the page switch it)
+
+The page's "Follow" buttons work too: a followed plan is scored on demand by the harness (cached in states/pin/).
 """
 import http.server
 import json
 import os
+import re
 import sys
+
+import make_states
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "..", "Khepri", "dashboard.html")
 STATES = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "states")
 PORT = int(sys.argv[3]) if len(sys.argv) > 3 else 5299
 GOALS = ("prestige", "tier", "rank", "speed")
-cur = {"name": "save1", "goal": "prestige"}
+cur = {"name": "save1", "goal": "prestige", "plan": ""}
 
 
 def state():
     if cur["name"] == "off":
         return json.dumps({"ok": False, "why": "Waiting for a pyramid: load a world", "goal": cur["goal"]}).encode()
     name = "early" if cur["name"] == "none" else cur["name"]
-    with open(os.path.join(STATES, "%s_%s.json" % (name, cur["goal"])), encoding="utf-8") as f:
+    path = os.path.join(STATES, "%s_%s.json" % (name, cur["goal"]))
+    if cur["plan"] and name in make_states.STATES and make_states.built():
+        pinned = os.path.join(STATES, "pin", "%s_%s_%s.json" % (name, cur["goal"], cur["plan"]))
+        if not os.path.isfile(pinned) or os.path.getmtime(pinned) < os.path.getmtime(make_states.DLL):
+            os.makedirs(os.path.dirname(pinned), exist_ok=True)
+            make_states.make(name, cur["goal"], pinned, cur["plan"])
+        path = pinned
+    with open(path, encoding="utf-8") as f:
         d = json.load(f)
     d["goal"] = cur["goal"]
+    d["pin"] = cur["plan"]
     if cur["name"] == "none":            # the pyramid is loaded but the first score is not in yet
         d["prestige"] = None
         g = d["guide"]
@@ -67,10 +80,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.page()
 
     def do_POST(self):
-        if "a=" in self.path:
-            goal = self.path.split("a=")[1].split("&")[0]
-            if goal in GOALS:
-                cur["goal"] = goal
+        cmd = self.path.split("c=")[1].split("&")[0] if "c=" in self.path else "goal"
+        arg = self.path.split("a=")[1].split("&")[0] if "a=" in self.path else ""
+        if cmd == "goal" and arg in GOALS:
+            cur["goal"] = arg
+            cur["plan"] = ""                 # like the plugin: picking a goal hands the choice back to it
+        elif cmd == "plan" and re.fullmatch("[a-z0-9]{0,16}", arg):
+            cur["plan"] = "" if arg == "auto" else arg
         self.send(b"{}", "application/json")
 
     def log_message(self, *a):

@@ -29,6 +29,7 @@ namespace Khepri
 
         private BotSettings _s;
         private List<Line> _lines;
+        private Line _guide;
         private bool _host, _uiMode, _interactive;
         private Action<string> _log;
 
@@ -38,9 +39,9 @@ namespace Khepri
         private Texture2D _white, _circle;
         private readonly List<Texture2D> _owned = new List<Texture2D>();
 
-        public void Draw(BotSettings s, List<Line> lines, bool host, bool uiMode, bool interactive, Action<string> log)
+        public void Draw(BotSettings s, List<Line> lines, Line guide, bool host, bool uiMode, bool interactive, Action<string> log)
         {
-            _s = s; _lines = lines; _host = host; _uiMode = uiMode; _interactive = interactive; _log = log;
+            _s = s; _lines = lines; _guide = guide; _host = host; _uiMode = uiMode; _interactive = interactive; _log = log;
             Init();
 
             float scale = Mathf.Clamp(s.UiScale * Screen.height / 1080f, 0.6f, 3f);
@@ -96,6 +97,7 @@ namespace Khepri
             }
 
             foreach (Line line in _lines) Card(line);
+            if (_guide != null) Card(_guide);   // the guide's next step, from the same snapshot the dashboard shows
 
             // Footer
             GUILayout.Space(2);
@@ -145,7 +147,7 @@ namespace Khepri
             }
             GUILayout.Label(line.Title, _cardTitle);
             GUILayout.FlexibleSpace();
-            GUILayout.Label($"<color=#{Hex(tone)}>{ToneWord(line.Tone)}</color>", _tag);
+            GUILayout.Label($"<color=#{Hex(tone)}>{line.Tag ?? ToneWord(line.Tone)}</color>", _tag);
             GUILayout.EndHorizontal();
 
             if (!_s.Collapsed && !string.IsNullOrEmpty(line.Detail))

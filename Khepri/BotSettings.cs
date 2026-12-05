@@ -53,6 +53,7 @@ namespace Khepri
         // Overlay window
         public bool ShowOverlay = true;
         public bool Collapsed;
+        public bool GuideCard = true;       // show the guide's next step as a card in the window
         public float UiScale = 1f;
         public float WindowX = 24f;
         public float WindowY = 24f;
@@ -61,6 +62,7 @@ namespace Khepri
         public bool Planner = true;
         public int PlannerPort = 5280;
         public string PlannerGoal = "prestige";
+        public string PlannerPlan = "";     // a plan picked on the dashboard to follow instead of the goal's pick
         public string DataDir;              // where Khepri may keep small files (measured rates)
         public string PlannerUrl;           // set while the dashboard is serving
 

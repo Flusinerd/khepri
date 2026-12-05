@@ -24,7 +24,7 @@ namespace Khepri
         private PrestigeView _last;
         private float _nextRun, _lastRun = -999f;
         private int _lastPlaced = -1;
-        private string _lastGoal;
+        private string _lastGoal, _lastPin;
         private float _nextError;
 
         // per-minute tally of what was placed, by kind
@@ -56,7 +56,7 @@ namespace Khepri
             _tableActive = -1; _tableShares = null; _tableSeen = ArchitectsTable.Received;
         }
 
-        public PrestigeView Tick(PyramidState pyr, Snapshot s, string goal, Action<string> log)
+        public PrestigeView Tick(PyramidState pyr, Snapshot s, string goal, string pin, Action<string> log)
         {
             float now = Time.unscaledTime;
             if (_lastPlaced >= 0 && s.placed < _lastPlaced - 5) Reset();     // a new world, or a prestige
@@ -72,15 +72,18 @@ namespace Khepri
             }
             if (!s.host) AskTable(now);
 
-            bool changed = s.placed != _lastPlaced || goal != _lastGoal;
-            bool due = _job == null && now >= _nextRun && (changed ? now - _lastRun >= MinGap : now - _lastRun >= MaxGap);
+            bool asked = goal != _lastGoal || pin != _lastPin;     // switched on the dashboard: answer at once, not after the usual gap
+            bool changed = s.placed != _lastPlaced || asked;
+            bool due = _job == null && (asked || now >= _nextRun && (changed ? now - _lastRun >= MinGap : now - _lastRun >= MaxGap));
             if (due || _last == null && _job == null)
             {
                 try
                 {
                     LabInput q = Capture(pyr, s, goal, now);
+                    q.pin = pin;
                     _lastPlaced = s.placed;
                     _lastGoal = goal;
+                    _lastPin = pin;
                     _lastRun = now;
                     _nextRun = now + MinGap;
                     _job = Task.Run(() => PrestigeLab.Run(q));
@@ -88,6 +91,8 @@ namespace Khepri
                 catch (Exception e)
                 {
                     _nextRun = now + 30f;
+                    _lastGoal = goal;                               // do not retry every tick because of the switch
+                    _lastPin = pin;
                     if (now > _nextError) { _nextError = now + 60f; log("Prestige capture failed: " + e); }
                 }
             }

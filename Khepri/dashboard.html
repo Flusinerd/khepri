@@ -364,6 +364,62 @@
   .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .card h2 { white-space: nowrap; }
   .card h2 + .note { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* ---------- follow a plan, work per layer */
+  .btn { all: unset; cursor: pointer; font-size: 11.5px; font-weight: 650; padding: 4px 11px; border-radius: 99px; border: 1px solid var(--hair-2);
+    color: var(--text-2); white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { color: var(--text); border-color: var(--gold-2); }
+  .btn:focus-visible, .chip:focus-visible, .goal:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .btn.on { background: var(--gold-wash); border-color: var(--gold-2); color: var(--gold); }
+  .btn[disabled] { opacity: .6; cursor: default; }
+  .btn[hidden] { display: none; }
+  .btn svg { width: 13px; height: 13px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .goals.pinned .goal.on { background: transparent; color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold-2); }
+  .goals.pinned .goal.on span { color: var(--text-3); }
+  .eyebrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .eyebrow svg { width: 13px; height: 13px; margin-left: -4px; }
+  .eyebrow .btn { letter-spacing: 0; text-transform: none; }
+  .eyebrow .of { letter-spacing: 0; text-transform: none; font-weight: 400; color: var(--text-3); font-size: 12px; }
+  .status .btn { margin-top: 6px; }
+  .badge.goalpick { border-color: var(--gold-2); color: var(--gold); }
+  .plans .pt .btn { margin-left: auto; font-weight: 600; }
+  .work td, .work th { padding: 6px 9px; white-space: nowrap; }
+  .work .kd { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin: 0 4px 0 8px; }
+  .work td .kd:first-child { margin-left: 0; }
+  .work tr.cur td { background: var(--gold-wash); }
+
+  /* ---------- events: bell, panel, toasts */
+  .bell { position: relative; }
+  .bell .btn { padding: 6px 11px; font-size: 12px; }
+  .bell .btn svg { width: 15px; height: 15px; }
+  .bell .n { min-width: 17px; height: 17px; padding: 0 5px; border-radius: 99px; background: var(--gold); color: #1a130a; font-size: 10.5px; font-weight: 700;
+    display: inline-grid; place-items: center; }
+  .bell .n[hidden] { display: none; }
+  .pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 8; width: min(380px, calc(100vw - 32px)); background: #0b0906; border: 1px solid var(--hair-2);
+    border-radius: 12px; padding: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.55); }
+  .pop[hidden] { display: none; }
+  .pop .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .pop .hint { font-size: 12px; color: var(--text-3); margin-top: 8px; }
+  .pop ul { list-style: none; margin: 10px 0 0; padding: 0; max-height: 320px; overflow: auto; border-top: 1px solid var(--hair); }
+  .pop li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--hair); font-size: 12.5px; }
+  .pop li:last-child { border-bottom: 0; }
+  .pop li time { color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .pop li b { display: block; font-weight: 650; color: var(--text); }
+  .pop li span { color: var(--text-2); }
+  .pop li.empty { display: block; color: var(--text-3); }
+  .copybox { position: fixed; left: 50%; top: 18%; right: auto; transform: translateX(-50%); width: min(600px, calc(100vw - 32px)); z-index: 11; }
+  .copybox textarea { width: 100%; margin: 10px 0; background: var(--well); color: var(--text); border: 1px solid var(--hair-2); border-radius: 8px; padding: 9px 11px;
+    font: 12.5px/1.45 ui-monospace, Consolas, monospace; resize: vertical; }
+  #toasts { position: fixed; right: 18px; bottom: 18px; z-index: 9; display: flex; flex-direction: column; gap: 8px; width: min(360px, calc(100vw - 36px)); }
+  .toast { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; padding: 11px 13px; border-radius: 10px;
+    background: #0b0906; border: 1px solid var(--hair-2); box-shadow: 0 8px 24px rgba(0,0,0,.5); animation: toast .22s ease-out; }
+  .toast svg { width: 18px; height: 18px; margin-top: 1px; }
+  .toast b { display: block; font-size: 13.5px; font-weight: 650; }
+  .toast span { color: var(--text-2); font-size: 12.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .toast.warn { border-color: #6b5112; } .toast.danger { border-color: #6e2526; } .toast.gold { border-color: var(--gold-2); }
+  @keyframes toast { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
+
   @media (max-width: 1400px) {
     .grid { grid-auto-flow: dense; }
     .grid > * { order: 9; }
@@ -380,6 +436,8 @@
     .goal span { display: none; }
     .goal { flex: 1 1 0; min-width: 0; padding: 7px 8px; grid-template-columns: 18px minmax(0, 1fr); gap: 0 6px; }
     .goal b { font-size: 12px; line-height: 1.25; }
+    #events { position: fixed; left: 16px; right: 16px; top: 104px; width: auto; }
+    .work td, .work th { padding: 6px 6px; }
   }
 </style>
 </head>
@@ -410,6 +468,9 @@
     <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-carve" viewBox="0 0 24 24"><path d="M4 20l4.5-1L20 7.5 16.5 4 5 15.5zM14 6.5l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-build" viewBox="0 0 24 24"><path d="M12 4 3 9l9 5 9-5zM3 14l9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
     <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5v9M14.5 9.5h-3.7a1.3 1.3 0 0 0 0 2.6h2.4a1.3 1.3 0 0 1 0 2.6H9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
   </defs>
 </svg>
@@ -423,6 +484,15 @@
     <span id="role" class="pill">—</span>
     <span id="live" class="live"><i></i><span>connecting</span></span>
     <div class="grow"></div>
+    <div class="bell">
+      <button class="btn" id="bell" aria-expanded="false" aria-controls="events"><svg><use href="#i-bell"/></svg><span>Events</span><span class="n" id="bellN" hidden>0</span></button>
+      <div class="pop" id="events" hidden>
+        <div class="row"><button class="chip" id="optSound" aria-pressed="false">Sound</button><button class="chip" id="optNotify" aria-pressed="false">Desktop notifications</button>
+          <span class="grow"></span><button class="chip" id="optTest">Test</button></div>
+        <div class="hint" id="optHint"></div>
+        <ul id="eventList"></ul>
+      </div>
+    </div>
     <div class="goals" role="tablist" aria-label="Goal">
       <button class="goal" data-g="prestige" role="tab"><svg><use href="#i-crown"/></svg><b>Max prestige</b><span>highest score</span></button>
       <button class="goal" data-g="tier" role="tab"><svg><use href="#i-clock"/></svg><b>Keep the time bonus</b><span>stay in the tier</span></button>
@@ -436,6 +506,7 @@
   <footer>The guide reads the pyramid brick by brick and scores every plan with the game's own prestige rules. Times use your measured rates, and the usual pace for stages you have not reached yet (marked ≈). Steps tick themselves off from the game data.</footer>
 </div>
 <div id="tip" role="tooltip"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
 
 <script>
 'use strict';
@@ -468,15 +539,24 @@ const pv = s => s.prestige && s.prestige.ready ? s.prestige : null;
 
 // ---------------------------------------------------------------- state
 let S = null, pending = null;
+let pendingPlan = null;                // a plan id just clicked, until the game confirms it ('' = back to the goal)
 const hist = [];                       // {t, bpm, cpm}
-const ui = { q: '', role: 'All', status: 'Buyable', sort: 'price', dir: 1, phase: null, shell: 'edge' };
+const ui = { q: '', role: 'All', status: 'Buyable', sort: 'price', dir: 1, phase: null, shell: 'edge', copied: 0 };
 const last = {};                       // section -> last rendered key
 
 // ---------------------------------------------------------------- goal
 document.querySelectorAll('.goal').forEach(b => b.addEventListener('click', () => {
   pending = b.dataset.g; markGoal(pending);
+  if (S && S.pin) pendingPlan = '';    // choosing a goal hands the choice of plan back to it
   fetch('/api/cmd?c=goal&a=' + encodeURIComponent(pending), { method: 'POST' }).catch(() => {});
 }));
+// Follow a plan from the list instead of the goal's own pick ('auto' = back to the goal).
+function followPlan(id) {
+  pendingPlan = id === 'auto' ? '' : id;
+  fetch('/api/cmd?c=plan&a=' + encodeURIComponent(id), { method: 'POST' }).catch(() => {});
+  if (S) render();
+}
+document.addEventListener('click', e => { const b = e.target.closest?.('[data-plan]'); if (b && !b.disabled) followPlan(b.dataset.plan); });
 function markGoal(g) {
   document.querySelectorAll('.goal').forEach(b => { const on = b.dataset.g === g; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
 }
@@ -502,12 +582,201 @@ document.addEventListener('focusin', e => {
 });
 document.addEventListener('focusout', () => tip.classList.remove('show'));
 
+// ---------------------------------------------------------------- clock times, tab title
+// A wall-clock time that many seconds from now, as the browser's locale writes it ("+1d" when it is not today).
+function clock(sec) {
+  const d = new Date(Date.now() + Math.max(0, sec) * 1000);
+  const t = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(new Date().setHours(0, 0, 0, 0))) / 864e5);
+  return days > 0 ? `${t} +${days}d` : t;
+}
+function setTitle(s) {
+  const p = s.ok ? pv(s) : null;
+  let t = 'Khepri · Guide';
+  if (p) {
+    const left = p.tierLeft > 0 ? ` · ${mult(p.tierMult)} ${p.tierLeft < 3600 ? Math.max(1, Math.round(p.tierLeft / 60)) + ' m' : fix(p.tierLeft / 3600, 1) + ' h'} left` : '';
+    t = `${p.grade || ''} ${sc(p.total)}${left} · Khepri`;
+  }
+  if (document.title !== t) document.title = t;
+}
+
+// ---------------------------------------------------------------- events: what changed between two states
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
+};
+const prefs = store.get('khepri.events', { sound: false, notify: false });
+const events = [];                     // newest first: {t, tone, title, text}
+const emitted = {};                    // event id -> when it last fired (the same event at most every 3 minutes)
+let unread = 0, steady = 0;
+const TONE_ICON = { gold: 'i-crown', good: 'i-good', warn: 'i-warn', danger: 'i-warn', info: 'i-info' };
+
+function emit(id, tone, title, text) {
+  const now = Date.now();
+  if (now - (emitted[id] || 0) < 180000) return;
+  emitted[id] = now;
+  title = String(title || '').replace(/\bx(?=\d)/g, '×'); text = String(text || '').replace(/\bx(?=\d)/g, '×');
+  events.unshift({ t: now, tone, title, text });
+  if (events.length > 40) events.length = 40;
+  if ($('#events').hidden) unread++;
+  drawEvents();
+  toast(tone, title, text);
+  if (prefs.sound) beep(tone);
+  if (prefs.notify && document.visibilityState !== 'visible' && 'Notification' in window && Notification.permission === 'granted')
+    try { new Notification('Khepri · ' + title, { body: text, tag: 'khepri-' + id }); } catch { /* not allowed here */ }
+}
+
+function detect(a, b) {
+  if (!a || !a.ok || !b || !b.ok) { steady = 0; return; }
+  if (b.placed < a.placed - 5) { steady = 0; return; }                        // a new world, or a prestige
+  const pa = pv(a), pb = pv(b), ga = a.guide || {}, gb = b.guide || {};
+  if (a.phase === 'Building' && b.phase && b.phase !== 'Building')
+    emit('crowned', 'gold', 'The pyramid is crowned', pb ? `Final prestige ${num(pb.total)}, grade ${pb.grade}.` : '');
+  if (b.phase !== 'Building') return;
+  if (b.completedLayers > a.completedLayers)
+    emit('layer' + b.completedLayers, 'good', `Layer ${b.completedLayers} of ${b.layerCount} complete`, `${num(b.placed)} of ${num(b.totalCells)} bricks placed.`);
+  // Something on the shopping list came within reach: its price was above the purse a moment ago and is not any more.
+  const can = a.goal === b.goal && ((b.plan && b.plan.buy) || []).find(r => r.affordIn === 0 && r.price > a.coins && r.price <= b.coins);
+  if (can) emit('buy_' + can.name, 'info', 'You can afford: ' + can.name, `${num(can.price)} coins. ${can.reason ? can.reason[0].toUpperCase() + can.reason.slice(1) + '.' : ''}`);
+
+  if (!pa || !pb) { steady = 0; return; }
+  if (++steady < 2) return;                                                     // let the first scores settle before comparing them
+  if (pa.grade !== pb.grade && pb.total > pa.total) emit('grade', 'gold', `Grade ${pb.grade} reached`, pb.rank || '');
+  if (pa.tier && pb.tier && pa.tier !== pb.tier) {
+    if (pa.crew === pb.crew && pb.tierMult < pa.tierMult) emit('tier', 'warn', `Time bonus dropped to ${mult(pb.tierMult)}`, `${pa.tier} is over: ${pb.tier} from here.`);
+    else emit('tier', 'info', `Time bonus is now ${mult(pb.tierMult)}`, `${pb.tier}, with ${pb.crew} online.`);
+  } else if (pa.crew === pb.crew)
+    for (const m of [900, 300])
+      if (pa.tierLeft > m && pb.tierLeft <= m && pb.tierLeft > 0)
+        emit('tierleft' + m, 'warn', `${mult(pb.tierMult)} ends in ${m / 60} minutes`, `After that the time bonus is ${mult(pb.nextTierMult)}. The plan ends in ${gb.planTier || '—'}.`);
+
+  const sameAsk = a.goal === b.goal && (a.pin || '') === (b.pin || '') && pending == null && pendingPlan == null && (pa.pin || '') === (pb.pin || '');
+  if (sameAsk && ga.planId && gb.planId && ga.planId !== gb.planId)
+    emit('plan', 'info', 'New plan: ' + gb.title, gb.pinned ? 'Your pick is back on the list.' : `"${gb.goalTitle}" follows it from here.`);
+  if (!ga.pinLost && gb.pinLost && sameAsk) emit('pinlost', 'warn', 'Your picked plan is off the list', 'The goal decides until it is back.');
+  if (ga.stage && gb.stage && ga.stage !== gb.stage) emit('stage', 'gold', 'New stage: ' + gb.stage, gb.stageGoal || '');
+
+  const had = new Set((ga.next || []).map(x => x.id));
+  for (const x of gb.next || [])
+    if (!had.has(x.id) && (x.id === 'hand' || x.id === 'bottleneck' || x.id === 'unlock'))
+      emit('next_' + x.id, x.tone === 'danger' ? 'danger' : 'warn', x.title, x.detail);
+  const stall = l => ((l.next || []).find(x => x.id === 'bottleneck') || {}).title;
+  if (stall(ga) && stall(gb) && stall(ga) !== stall(gb)) emit('next_bottleneck', 'warn', stall(gb), (gb.next.find(x => x.id === 'bottleneck') || {}).detail);
+
+  const done = new Set();
+  for (const ph of ga.phases || []) for (const st of ph.steps) if (st.state === 'done') done.add(st.id);
+  let shown = 0;
+  if (ga.phases && ga.phases.length)
+    for (const ph of gb.phases || []) for (const st of ph.steps)
+      if (st.state === 'done' && !done.has(st.id) && st.kind !== 'rule' && shown++ < 2) emit('step_' + st.id, 'good', 'Done: ' + st.title, 'Roadmap · ' + ph.title);
+}
+
+function toast(tone, title, text) {
+  const box = $('#toasts'), el = document.createElement('button');
+  el.className = 'toast ' + tone; el.type = 'button'; el.title = 'Dismiss';
+  el.innerHTML = icon(TONE_ICON[tone] || 'i-info', 'tone-' + tone) + '<div><b></b><span></span></div>';
+  el.querySelector('b').textContent = title; el.querySelector('span').textContent = text;
+  el.addEventListener('click', () => el.remove());
+  box.append(el);
+  while (box.children.length > 4) box.firstChild.remove();
+  setTimeout(() => el.remove(), tone === 'warn' || tone === 'danger' ? 16000 : 9000);
+}
+
+let audio = null;
+function beep(tone) {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
+    const notes = tone === 'warn' || tone === 'danger' ? [440, 330] : tone === 'gold' ? [523, 659, 784] : [587, 784];
+    notes.forEach((f, i) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.16;
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.32);
+    });
+  } catch { /* no audio here */ }
+}
+// A browser only plays sound after the page was clicked once: wake the audio on the first click after a reload.
+document.addEventListener('pointerdown', () => { if (prefs.sound && audio && audio.state === 'suspended') audio.resume(); }, { passive: true });
+
+function drawEvents() {
+  const n = $('#bellN'); n.hidden = unread === 0; n.textContent = unread > 9 ? '9+' : unread;
+  const snd = $('#optSound'), ntf = $('#optNotify');
+  snd.classList.toggle('on', !!prefs.sound); snd.setAttribute('aria-pressed', !!prefs.sound);
+  ntf.classList.toggle('on', !!prefs.notify); ntf.setAttribute('aria-pressed', !!prefs.notify);
+  const blocked = 'Notification' in window && Notification.permission === 'denied';
+  $('#optHint').textContent = !('Notification' in window) ? 'This browser has no desktop notifications. Events still show on the page.'
+    : blocked && prefs.notify ? 'Notifications are blocked for this page in the browser: allow them in the site settings.'
+    : 'Finished layers, a stalled line, the time bonus running out, things you can afford. Desktop notifications appear while this tab is in the background.';
+  const ul = $('#eventList'); ul.replaceChildren();
+  if (!events.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'Nothing yet. Events of this session are listed here.'; ul.append(li); return; }
+  for (const e of events) {
+    const li = document.createElement('li'), tm = document.createElement('time'), d = document.createElement('div'), b = document.createElement('b'), sp = document.createElement('span');
+    tm.textContent = new Date(e.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    b.textContent = e.title; sp.textContent = e.text; d.append(b, sp); li.append(tm, d); ul.append(li);
+  }
+}
+function openEvents(on) {
+  $('#events').hidden = !on; $('#bell').setAttribute('aria-expanded', on);
+  if (on) { unread = 0; drawEvents(); }
+}
+$('#bell').addEventListener('click', e => { e.stopPropagation(); openEvents($('#events').hidden); });
+$('#events').addEventListener('click', e => e.stopPropagation());
+document.addEventListener('click', () => { if (!$('#events').hidden) openEvents(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#events').hidden) { openEvents(false); $('#bell').focus(); } });
+$('#optSound').addEventListener('click', () => { prefs.sound = !prefs.sound; store.set('khepri.events', prefs); drawEvents(); if (prefs.sound) beep('good'); });
+$('#optNotify').addEventListener('click', async () => {
+  prefs.notify = !prefs.notify;
+  if (prefs.notify && 'Notification' in window && Notification.permission === 'default') { try { await Notification.requestPermission(); } catch { /* old browsers */ } }
+  if (!('Notification' in window)) prefs.notify = false;
+  store.set('khepri.events', prefs); drawEvents();
+});
+$('#optTest').addEventListener('click', () => { delete emitted.test; emit('test', 'good', 'This is what an event looks like', 'Sound and desktop notifications follow the switches above.'); });
+drawEvents();
+
+// ---------------------------------------------------------------- copy the plan as plain text (for a chat)
+function planText(s) {
+  const g = (s && s.guide) || {}, p = s && s.ok ? pv(s) : null, L = [];
+  const short = v => dur(v).replace(/ \d+ s$/, '');
+  if (g.planId) L.push(`Plan: ${g.title} → ${g.planRough ? '~' : ''}${sc(g.planTotal)} (grade ${g.planGrade}), ${g.planMinutes >= 60 ? short(g.planMinutes * 60) : durH(g.planMinutes)} of work left, crowned in ${g.planTier} ${mult(g.planTierMult)}`);
+  if (p) L.push(`Now: ${sc(p.total)} (grade ${p.grade}) · layer ${s.currentLayer + 1}/${s.layerCount} · ${p.tier} ${mult(p.tierMult)}${p.tierLeft > 0 ? ', ' + short(p.tierLeft) + ' left' : ''}`);
+  (g.next || []).slice(0, 6).forEach((a, i) => L.push(`${i + 1}. ${a.title}${a.tag ? ' (' + a.tag + ')' : ''}${i === 0 && a.detail ? ': ' + a.detail : ''}`));
+  return L.join('\n').replace(/\bx(?=\d)/g, '×');
+}
+// Some browsers (embedded ones mostly) refuse to write the clipboard: then the text is shown, selected, to copy by hand.
+function showCopyBox(text) {
+  $('#copyBox')?.remove();
+  const box = document.createElement('div');
+  box.id = 'copyBox'; box.className = 'pop copybox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Plan as text');
+  box.innerHTML = '<div class="hint" style="margin-top:0">This browser did not allow copying. The text is selected: press Ctrl+C.</div><textarea readonly rows="9"></textarea><div class="row"><span class="grow"></span><button class="chip">Close</button></div>';
+  const ta = box.querySelector('textarea');
+  ta.value = text;
+  box.querySelector('button').addEventListener('click', () => box.remove());
+  box.addEventListener('click', e => e.stopPropagation());
+  box.addEventListener('keydown', e => { if (e.key === 'Escape') box.remove(); });
+  document.body.append(box);
+  ta.focus(); ta.select();
+}
+document.addEventListener('click', () => $('#copyBox')?.remove());
+async function copyText(text) {
+  if (!text) return false;
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* not focused, or not allowed: fall back */ }
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+  document.body.append(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch { ok = false; }
+  ta.remove();
+  return ok;
+}
+
 // ---------------------------------------------------------------- poll
 async function poll() {
   try {
     const r = await fetch('/api/state', { cache: 'no-store' });
     const s = await r.json();
     setLive(true);
+    try { detect(S, s); } catch (e) { console.error(e); }
     S = s; render();
   } catch { setLive(false); }
   setTimeout(poll, 1000);
@@ -522,6 +791,9 @@ function setLive(on) {
 function render() {
   const s = S;
   if (s.goal) { if (pending === s.goal) pending = null; markGoal(pending || s.goal); }
+  if (pendingPlan != null && (s.pin || '') === pendingPlan) pendingPlan = null;
+  $('.goals').classList.toggle('pinned', (pendingPlan ?? (s.pin || '')) !== '');
+  setTitle(s);
   const role = $('#role');
   role.textContent = s.ok ? (s.host ? 'HOST' : 'CLIENT') : '—';
   role.className = 'pill ' + (s.ok ? (s.host ? 'host' : 'client') : '');
@@ -539,15 +811,16 @@ function render() {
   const g = s.guide || null, p = pv(s), pl = s.plan || {};
   if (p && p.rules && p.rules.ranks && p.rules.ranks.length) TOPG = p.rules.ranks[p.rules.ranks.length - 1].grade;
   const head = g && { ...g, next: 0, phases: 0, pillars: 0, rules: 0 };
-  section('plan', [head, p && [p.grade, p.rank]], renderPlan);
+  const minute = Math.floor(now / 60000), mine = p && p.scenarios.find(x => x.best);
+  section('plan', [head, p && [p.grade, p.rank], s.pin, pendingPlan, minute], renderPlan);
   section('score', [p && [p.total, p.grade, p.points, p.mult, p.tier, Math.round(p.tierLeft / 5), p.crew, p.soloTotal, Math.round(p.activeSeconds / 5), p.activeExact], g && [g.planId, Math.round(g.planMinutes)], s.prestige && s.prestige.why], renderScore);
-  section('next', [g && g.next], renderNext);
+  section('next', [g && g.next, ui.copied], renderNext);
   section('pillars', [g && g.pillars], renderPillars);
   section('phases', [g && g.phases, ui.phase], renderPhases);
-  section('shell', [p && p.shell, p && p.currentLayer, ui.shell], renderShell);
-  section('plans', [p && p.scenarios.map(x => ({ ...x, jobs: 0 })), p && p.total], renderPlans);
+  section('shell', [p && p.shell, p && p.currentLayer, ui.shell, ui.shell === 'work' && mine], renderShell);
+  section('plans', [p && p.scenarios.map(x => ({ ...x, jobs: 0 })), p && p.total, s.pin, p && p.pin, p && p.pinMissing, pendingPlan], renderPlans);
   section('sheet', [p && p.lines, p && p.objectives, p && p.total], renderSheet);
-  section('tiles', [s.placed, s.totalCells, s.bricksPerSec, s.coinsPerSec, s.coins, pl.eta, p && [p.tier, Math.round(p.tierLeft / 5)], hist.length], renderTiles);
+  section('tiles', [s.placed, s.totalCells, s.bricksPerSec, s.coinsPerSec, s.coins, pl.eta, p && [p.tier, Math.round(p.tierLeft / 5)], hist.length, minute], renderTiles);
   section('buy', [pl.buy, s.coins], renderBuy);
   section('flow', [s.molds, s.refiners, s.roles, pl.bottleneck, s.bricksPerSec], renderFlow);
   section('road', [pl.upcoming, s.placed], renderRoad);
@@ -568,12 +841,12 @@ function buildLayout() {
     <section class="card hero s7 c-plan" id="plan"></section>
     <section class="card s5 c-score"><header><h2>Prestige now</h2><span class="note" id="scoreNote"></span></header><div id="score"></div></section>
 
-    <section class="card s7 c-next"><header><h2>Do next</h2><span class="note" id="nextNote"></span></header><div id="next"></div></section>
+    <section class="card s7 c-next"><header><h2>Do next</h2><span class="note" id="nextNote"></span><span class="grow"></span><button class="btn" id="copyPlan">${icon('i-copy')}<span>Copy for chat</span></button></header><div id="next"></div></section>
     <section class="card s5 c-pillars"><header><h2>The strategy</h2><span class="note">five levers, biggest first</span></header><div id="pillars"></div></section>
 
     <section class="card s8"><header><h2>Roadmap</h2><span class="note" id="roadNote"></span></header><div id="phases"></div></section>
     <section class="card s4"><header><h2>Pyramid shell</h2><span class="note" id="shellNote"></span><span class="grow"></span>
-      <span class="chips" id="shellModes"><button class="chip" data-m="edge">Edge</button><button class="chip" data-m="inside">Inside</button><button class="chip" data-m="table">Table</button></span></header><div id="shell"></div></section>
+      <span class="chips" id="shellModes"><button class="chip" data-m="edge">Edge</button><button class="chip" data-m="inside">Inside</button><button class="chip" data-m="work">Work</button><button class="chip" data-m="table">Table</button></span></header><div id="shell"></div></section>
 
     <section class="card s8"><header><h2>Plans compared</h2><span class="note" id="plansNote"></span></header><div class="tbl-wrap free"><table id="plans" class="plans"></table></div></section>
     <section class="card s4"><header><h2>Score sheet</h2><span class="note">as the game scores it now</span></header><div id="sheet"></div></section>
@@ -592,6 +865,15 @@ function buildLayout() {
       <div class="filters" id="catFilters"></div><div class="tbl-wrap"><table id="cat"></table></div></section>
   </div>`;
   $('#shellModes').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { ui.shell = b.dataset.m; render(); } });
+  $('#copyPlan').addEventListener('click', e => {
+    e.stopPropagation();
+    const text = planText(S);
+    copyText(text).then(ok => {
+      if (!ok) { showCopyBox(text); return; }
+      ui.copied = Date.now(); render();
+      setTimeout(() => { ui.copied = 0; if (S) render(); }, 2200);
+    });
+  });
   buildFilters();
 }
 
@@ -601,7 +883,11 @@ const kpi = (k, v, d) => `<div class="kpi"><div class="k">${k}</div><div class="
 function renderPlan(el, s) {
   const g = s.guide || {}, p = pv(s);
   const rough = g.planRough ? '≈ ' : '';
-  let html = `<div><div class="eyebrow">Strategy · ${tx(g.goalTitle || '')}</div>
+  const want = pendingPlan ?? (s.pin || '');
+  const back = `<button class="btn" data-plan="auto">Back to the goal's pick</button>`;
+  const eyebrow = g.pinned ? `<span>Your pick</span>${icon('i-pin')}<span class="of">instead of the pick of "${tx(g.goalTitle || '')}"</span>${want ? back : ''}`
+    : `Strategy · ${tx(g.goalTitle || '')}`;
+  let html = `<div><div class="eyebrow">${eyebrow}</div>
       <h3>${tx(g.planId ? g.title : (g.title || 'Reading the pyramid…'))}</h3>
       <div class="sum">${tx(g.summary || g.goalBlurb || '')}</div></div>`;
   if (p && g.planId) {
@@ -610,13 +896,15 @@ function renderPlan(el, s) {
     html += `<div class="kpis">
       ${kpi('Prestige now', sc(g.nowTotal) + grade(p.grade), esc(p.rank || ''))}
       ${kpi('This plan ends at', rough + sc(g.planTotal) + grade(g.planGrade), esc(g.planRank || ''))}
-      ${kpi('Work left', rough + (hours >= 1 ? dur(g.planMinutes * 60).replace(/ \d+ s$/, '') : durH(g.planMinutes)), hours > 0.05 && gain > 0 ? '+' + sc(gain / hours) + ' prestige an hour' : '')}
+      ${kpi('Work left', rough + (hours >= 1 ? dur(g.planMinutes * 60).replace(/ \d+ s$/, '') : durH(g.planMinutes)),
+        hours > 0.05 ? `<span ${tipAttr('Done at about ' + clock(g.planMinutes * 60), 'if you play straight through from now at the pace measured so far')}>done ≈ ${clock(g.planMinutes * 60)}</span>` + (gain > 0 ? ' · +' + sc(gain / hours) + ' an hour' : '') : '')}
       ${kpi('Crowned in', mult(g.planTierMult), esc(g.planTier || ''))}
     </div>
     <div><div class="meter" ${tipAttr(num(g.nowTotal) + ' of ' + num(g.planTotal), 'prestige on the pyramid now, against what this plan ends at')}><i style="width:${pct}%"></i></div>
       <div class="cap"><span>${fix(pct, pct < 10 ? 1 : 0)}% of this plan's score is on the pyramid</span><span class="num">${num(g.nowTotal)} / ${num(g.planTotal)}</span></div></div>`;
   }
   const notes = [];
+  if (g.pinLost && want) notes.push(`<div class="status">${icon('i-warn', 'tone-warn')}<div><b>Your picked plan is off the list right now</b><span>It cannot be scored at the moment, so the goal decides. It is followed again as soon as it is back.</span>${back}</div></div>`);
   if (g.planBlocker) notes.push(note('warn', 'i-warn', 'Needed first', g.planBlocker));
   if (g.planWaits) notes.push(note('info', 'i-info', 'Opens later', g.planWaits));
   if (g.stage) notes.push(note('gold', 'i-pyr', 'Stage: ' + g.stage, g.stageGoal || ''));
@@ -653,7 +941,7 @@ function renderScore(el, s) {
   const close = xPlan != null && Math.abs(xPlan - xNow) < 22;
   const marks = `<div class="mark ${close ? 'l' : ''}" style="left:${xNow.toFixed(2)}%">now</div>` +
     (xPlan != null && g.planMinutes > 0.5 ? `<div class="mark plan ${close ? 'r' : xPlan > 88 ? 'l' : ''}" style="left:${xPlan.toFixed(2)}%">plan done${planH > span ? ' ›' : ''}</div>` : '');
-  const tierLine = `<b>${esc(p.tier || '—')}</b> ${mult(p.tierMult)}` + (p.tierLeft > 0 ? ` · ${dur(p.tierLeft)} left, then ${mult(p.nextTierMult)}` : '');
+  const tierLine = `<b>${esc(p.tier || '—')}</b> ${mult(p.tierMult)}` + (p.tierLeft > 0 ? ` · ${dur(p.tierLeft)} left (until ${clock(p.tierLeft)}), then ${mult(p.nextTierMult)}` : '');
   const solo = p.crew > 1 && p.soloTotal > p.total
     ? note('info', 'i-info', `Crowned with one player online: ${sc(p.soloTotal)}`, `The clock counts the players connected when the capstone goes on. Alone it would be ${p.soloTier} (${mult(p.soloTierMult)}).`) : '';
   el.innerHTML = `
@@ -672,6 +960,8 @@ const ACT_ICON = { alert: 'i-warn', fix: 'i-warn', unlock: 'i-unlock', build: 'i
 function renderNext(el, s) {
   const list = (s.guide && s.guide.next) || [];
   $('#nextNote').textContent = list.length ? 'in this order' : '';
+  const cb = $('#copyPlan');
+  if (cb) { cb.lastChild.textContent = ui.copied ? 'Copied' : 'Copy for chat'; cb.classList.toggle('on', !!ui.copied); cb.hidden = !list.length; }
   el.innerHTML = list.length ? `<ol class="acts">${list.map(a => {
     const pg = a.need > 1 ? `<div class="pg"><div class="meter"><i style="width:${Math.min(100, a.have / a.need * 100)}%"></i></div><span class="num">${num(a.have)} / ${num(a.need)}</span></div>` : '';
     const tag = a.tag ? `<span class="tag ${/^[+x×]/.test(a.tag) ? 'gain' : ''}">${tx(a.tag)}</span>` : '';
@@ -724,7 +1014,36 @@ function renderShell(el, s) {
   if (!p) { $('#shellNote').textContent = ''; el.innerHTML = WAIT(READING); return; }
   const L = p.shell || [], maxSide = Math.max(1, ...L.map(l => l.half * 2 + 1));
   const inside = ui.shell === 'inside', key = inside ? 'inner' : 'ring';
-  $('#shellNote').textContent = ui.shell === 'table' ? 'per layer' : inside ? 'inside of each layer' : 'edge of each layer';
+  $('#shellNote').textContent = ui.shell === 'table' ? 'per layer' : ui.shell === 'work' ? 'left to do' : inside ? 'inside of each layer' : 'edge of each layer';
+  if (ui.shell === 'work') {
+    const best = p.scenarios.find(x => x.best), jobs = (best && best.jobs) || [];
+    if (!jobs.length) { el.innerHTML = WAIT(best ? `"${best.title}" asks nothing more of any layer.` : READING); return; }
+    const kd = k => `<i class="kd" style="background:${KCOL[Math.max(0, Math.min(3, k))]}"></i>`, none = '<span class="faint">·</span>';
+    const sum = { inner: 0, edge: 0, swap: 0, later: 0, carve: 0 };
+    const rows = jobs.map(j => {
+      const inner = [3, 2, 1, 0].filter(k => j.inner[k] > 0);
+      sum.inner += j.inner.reduce((a, b) => a + b, 0); sum.edge += j.ringNew; sum.swap += j.ringSwap; sum.later += j.ringLater; sum.carve += j.ringCarve;
+      const edge = j.ringNew ? kd(j.ringNow) + num(j.ringNew) + (j.ringNow < j.ringKind ? ' <span class="faint">for now</span>' : '') : none;
+      const swap = [j.ringSwap ? kd(j.ringKind) + num(j.ringSwap) : '', j.ringLater ? `<span class="faint">${num(j.ringLater)} later</span>` : ''].filter(Boolean).join(' ') || none;
+      const what = [inner.length ? 'inside: ' + inner.map(k => `${num(j.inner[k])} ${KIND[k]}`).join(', ') : '', j.ringNew ? `edge: ${num(j.ringNew)} ${KIND[Math.max(0, j.ringNow)]}${j.ringNow < j.ringKind ? ' for now, ' + KIND[j.ringKind] + ' in the end' : ''}` : '',
+        j.ringSwap ? `swap ${num(j.ringSwap)} edge bricks for ${KIND[j.ringKind]}${j.ringRecut ? ' (' + num(j.ringRecut) + ' only lack a frieze)' : ''}` : '', j.ringLater ? `${num(j.ringLater)} more swaps once the brick can be made` : '',
+        j.ringCarve ? `${num(j.ringCarve)} edge bricks carry a frieze` : ''].filter(Boolean).join(' · ');
+      return `<tr class="${j.layer === p.currentLayer ? 'cur' : ''}" ${tipAttr('Layer ' + (j.layer + 1) + (j.layer === p.currentLayer ? ' (in work)' : ''), what)}><td class="num">${j.layer + 1}${j.layer === p.currentLayer ? ' ◂' : ''}</td>
+        <td class="r num">${inner.length ? inner.map(k => kd(k) + num(j.inner[k])).join('') : none}</td><td class="r num">${edge}</td><td class="r num">${swap}</td><td class="r num">${j.ringCarve ? num(j.ringCarve) : none}</td></tr>`;
+    }).join('');
+    const legend = [3, 2, 1, 0].map(k => `<span><i style="background:${KCOL[k]}"></i>${KIND[k]}</span>`).join('');
+    const before = el.querySelector('table.work') && ui.workLayer === p.currentLayer ? el.querySelector('.tbl-wrap').scrollTop : null;
+    el.innerHTML = `<div class="tbl-wrap" style="max-height:300px"><table class="work">
+      <thead><tr><th>Layer</th><th class="r">Inside</th><th class="r">Edge</th><th class="r">Swap</th><th class="r">Friezes</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="legend" style="margin-top:12px">${legend}</div>
+      <div class="shellsum"><b>${tx(best.title)}</b> · to place ${num(sum.inner)} inside, ${num(sum.edge)} on the edge · <b>swaps</b> ${num(sum.swap)}${sum.later ? ` (+${num(sum.later)} later)` : ''} · <b>friezes</b> ${num(sum.carve)}</div>`;
+    // Keep the place the reader scrolled to; on first show (and when a layer is finished) start one row above the layer in work.
+    const wrap = el.querySelector('.tbl-wrap'), cur = el.querySelector('tr.cur');
+    if (before != null) wrap.scrollTop = before;
+    else if (cur) wrap.scrollTop = Math.max(0, cur.offsetTop - cur.offsetHeight - el.querySelector('thead').offsetHeight);
+    ui.workLayer = p.currentLayer;
+    return;
+  }
   if (ui.shell === 'table') {
     const cells = a => [4, 3, 2, 1, 0].map(i => `<td class="r num">${a[i] ? num(a[i]) : '<span class="faint">·</span>'}</td>`).join('');
     el.innerHTML = `<div class="tbl-wrap" style="max-height:340px"><table>
@@ -757,13 +1076,19 @@ function renderPlans(el, s) {
   const max = Math.max(1, ...list.map(x => x.total));
   $('#plansNote').textContent = `${list.length} ways to finish this pyramid, shortest first, each scored with the game's own rules`;
   const head = `<thead><tr><th>Plan</th><th class="r">Prestige</th><th>Grade</th><th class="r">Work left</th><th>Crowned in</th><th class="r">Bricks</th><th class="r">Swaps</th><th class="r">Carvings</th><th class="r">Per hour</th></tr></thead>`;
+  const want = pendingPlan ?? (s.pin || ''), settled = want === (p.pin || '') || (p.pinMissing && want === (s.pin || ''));
   const body = list.map(x => {
     const hours = x.minutes / 60, gain = x.total - p.total, bricks = x.need.reduce((a, b) => a + b, 0);
     const kinds = [3, 2, 1, 0].filter(k => x.need[k] > 0);
     const mix = kinds.map(k => `${num(x.need[k])} ${KIND[k]}`).join(' · ');
     const seg = kinds.length ? `<div class="seg mini">${kinds.map(k => `<i style="flex:${x.need[k]};background:${KCOL[k]}"></i>`).join('')}</div>` : '';
+    const mine = x.best && p.pin;
+    const follow = !settled && (x.id === want || (want === '' && x.goalPick)) ? `<button class="btn" disabled>Switching…</button>`
+      : mine ? `<button class="btn on" data-plan="auto" ${tipAttr('You picked this plan', 'It stays the plan whatever the goal would choose. Click to hand the choice back to the goal.')}>${icon('i-pin')}Following</button>`
+      : x.best ? `<button class="btn" data-plan="${esc(x.id)}" ${tipAttr('Pin this plan', 'The goal follows it now. Pinned, it stays the plan even when the goal would move on to another one.')}>Pin</button>`
+      : `<button class="btn" data-plan="${esc(x.id)}" ${tipAttr('Follow this plan', 'Do next, the roadmap and the work per layer switch to it. The goal buttons hand the choice back.')}>Follow</button>`;
     return `<tr class="${x.best ? 'best' : ''}">
-      <td><div class="pt">${tx(x.title)}${x.best ? '<span class="badge pick">picked</span>' : ''}${x.current ? '<span class="badge">as now</span>' : ''}</div>
+      <td><div class="pt">${tx(x.title)}${x.best ? `<span class="badge pick">${mine ? 'your pick' : 'picked'}</span>` : ''}${x.goalPick && !x.best ? '<span class="badge goalpick">goal pick</span>' : ''}${x.current ? '<span class="badge">as now</span>' : ''}${follow}</div>
         <div class="d">${tx(x.blurb)}</div>
         ${x.blocker ? `<div class="d need">${icon('i-warn', 'tone-warn')}<span>${tx(x.blocker)}</span></div>` : ''}${x.waits ? `<div class="d need">${icon('i-info', 'tone-info')}<span>${tx(x.waits)}</span></div>` : ''}</td>
       <td class="r num" ${tipAttr(num(x.total) + ' prestige', x.rank || '')}><b>${sc(x.total)}</b><div class="bar"><i style="width:${(x.total / max * 100).toFixed(1)}%"></i></div></td>
@@ -773,7 +1098,7 @@ function renderPlans(el, s) {
       <td class="r num" ${tipAttr(num(bricks) + ' bricks to make', mix || 'none')}>${num(bricks)}${seg}</td>
       <td class="r num">${x.chisel ? num(x.chisel) : '—'}</td>
       <td class="r num">${x.carve ? num(x.carve) : '—'}</td>
-      <td class="r num">${hours > 0.05 && gain > 0 ? '+' + sc(gain / hours) : '—'}</td></tr>`;
+      <td class="r num" ${x.perHour ? tipAttr(sc(x.perHour) + ' an hour over the whole run', 'the final score divided by all hours played when this plan crowns. The column shows what the work still to do adds per hour.') : ''}>${hours > 0.05 && gain > 0 ? '+' + sc(gain / hours) : '—'}</td></tr>`;
   }).join('');
   el.innerHTML = head + `<tbody>${body}</tbody>`;
 }
@@ -829,7 +1154,7 @@ function renderTiles(el, s) {
       <div class="d">${num(s.placed)} of ${num(s.totalCells)} bricks · layer ${num(cur.filled)}/${num(cur.cells)}</div>
       <div class="meter"><i style="width:${pct}%"></i></div></div>
     <div class="tile"><div class="k">Capstone at this pace<em>${pl.etaLayer >= 0 ? 'layer done in ' + dur(pl.etaLayer) : ''}</em></div>
-      <div class="v">${pl.eta >= 0 ? dur(pl.eta) : '—'}</div>
+      <div class="v">${pl.eta >= 0 ? dur(pl.eta) + `<small>≈ ${clock(pl.eta)}</small>` : '—'}</div>
       <div class="d">${p ? `${esc(p.tier || '')} ${mult(p.tierMult)}${p.tierLeft > 0 ? ' · ' + dur(p.tierLeft) + ' left in the tier' : ''}` : 'time bonus: reading the pyramid'}</div>
       <div class="meter"><i style="width:${p && p.tierLeft > 0 ? Math.min(100, p.activeSeconds / (p.activeSeconds + p.tierLeft) * 100) : 100}%"></i></div></div>
     <div class="tile"><div class="k">Bricks per minute<em>last 90 s</em></div>

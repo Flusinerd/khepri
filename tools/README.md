@@ -17,9 +17,10 @@ cd tools\harness
 dotnet build -c Release
 dotnet bin\Release\net9.0\Harness.dll save save.json out.json 1 100,100,100,27 prestige
 dotnet bin\Release\net9.0\Harness.dll fresh 450 out.json 2 22,10,0,0 rank
+dotnet bin\Release\net9.0\Harness.dll save save.json out.json 1 100,100,100,27 prestige skin
 ```
 
-Arguments: `save <exported save>` or `fresh <bricks placed>`, the output file, players online, bricks a minute by kind (plain, polished, glazed, golden; `0` means not measured), and the goal (`prestige`, `tier`, `rank`, `speed`).
+Arguments: `save <exported save>` or `fresh <bricks placed>`, the output file, players online, bricks a minute by kind (plain, polished, glazed, golden; `0` means not measured), the goal (`prestige`, `tier`, `rank`, `speed`), and optionally the id of a plan to follow instead of the goal's pick (`skin`, `max`, `fast`, ...: the `id` of a scenario in the output).
 
 If the game is not in the default Steam folder, pass it to the build with `-p:GameDir="X:\path\to\How They Built the Pyramids"` and set the environment variable `PYRAMIDS_GAME_DIR` to the same folder before running.
 
@@ -44,7 +45,9 @@ Then open http://127.0.0.1:5299/. Switch the state with `/s/<name>`:
 | `none` | pyramid loaded, first score not in yet |
 | `off` | no pyramid |
 
-The goal buttons on the page work. After changing the engine, rebuild the harness and regenerate the states:
+The goal buttons and the Follow buttons on the page work: a followed plan is scored by the harness on demand and cached in `mock/states/pin/` (not committed). To see the page's events fire without the game, open one state and switch to a later one from the browser console without reloading, e.g. `fetch('/s/late')` while `/s/mid` is open.
+
+After changing the engine, rebuild the harness and regenerate the states:
 
 ```powershell
 python tools\mock\make_states.py
