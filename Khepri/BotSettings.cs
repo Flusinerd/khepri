@@ -1,0 +1,81 @@
+using UnityEngine.InputSystem;
+
+namespace Khepri
+{
+    /// <summary>All runtime settings; Plugin fills these from the BepInEx config.</summary>
+    public sealed class BotSettings
+    {
+        public bool Master = true;          // F5: pause/resume everything
+
+        // Treadmill + Mud Wheel treadwheel
+        public bool Running = true;
+        public float TapMargin = 1.25f;     // tap rate = belt / metresPerTap * margin + 1
+        public bool FastRamp = true;
+        public float RampSeconds = 0.25f;   // game default 32 s
+
+        // Weight bench
+        public bool Weights = true;
+        public bool WeightsSnap;            // use the game's auto-perfect test hook
+        public float PerfectAim = 0.85f;
+
+        // Gold sifting
+        public bool Sift = true;
+        public bool SiftTakeBowl = true;
+
+        // Polishing stone
+        public bool Scrub = true;
+        public float ScrubSpeed = 1.2f;     // multiple of the rate the stone accepts
+        public bool ScrubAutoLoad = true;
+        public bool ScrubAutoTake = true;
+        public bool ScrubTurbo;             // send at the server's accepted pace (up to 2x)
+        public float TurboMargin = 1.2f;    // safety factor on the server's minimum gap
+
+        // Scribe's Bench
+        public bool Scribe = true;
+        public float ScribeNoise;           // hand wobble when tracing (0 = exact)
+        public bool ScribeHostNoLimit = true; // as host, lift the 6-carvings-a-minute limit while scribing
+
+        // Mason's chisel
+        public bool Chisel = true;
+        public bool ChiselAutoPry = true;   // pry the loose brick out (costs coins)
+
+        // Tea pour
+        public bool Pour = true;
+
+        // Heat
+        public bool Heat = true;
+        public float DrinkAt = 80f;
+        public float RestAt = 92f;
+
+        // Auto re-enter
+        public bool ReEnter = true;
+
+        // Overlay window
+        public bool ShowOverlay = true;
+        public bool Collapsed;
+        public float UiScale = 1f;
+        public float WindowX = 24f;
+        public float WindowY = 24f;
+
+        // Planner dashboard (browser, second monitor)
+        public bool Planner = true;
+        public int PlannerPort = 5280;
+        public string PlannerGoal = "prestige";
+        public string DataDir;              // where Khepri may keep small files (measured rates)
+        public string PlannerUrl;           // set while the dashboard is serving
+
+        /// <summary>Called about once a second so Plugin can write changed values back to the config.</summary>
+        public System.Action Persist = () => { };
+
+        public Key UiKey = Key.F4;
+        public Key MasterKey = Key.F5;
+        public Key RunningKey = Key.F6;
+        public Key WeightsKey = Key.F7;
+        public Key OverlayKey = Key.F8;
+        public Key SiftKey = Key.F9;
+        public Key ScrubKey = Key.F10;
+        public Key PourKey = Key.F11;
+        public Key ScribeKey = Key.F3;
+        public Key ChiselKey = Key.F2;
+    }
+}

@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khepri · Guide</title>
+<style>
+  :root {
+    color-scheme: dark;
+    /* surfaces */
+    --bg: #120e0a; --card: #1c1610; --card-2: #241c14; --well: #0f0c08;
+    --hair: #2e251b; --hair-2: #3b3024;
+    /* text */
+    --text: #f1e6cf; --text-2: #c2b293; --text-3: #8f8069;
+    /* brand */
+    --gold: #e6be63; --gold-2: #b8913f; --gold-wash: rgba(230, 190, 99, .10);
+    /* categorical (validated, dark, surface #1c1610): slots 1-3 */
+    --c1: #338ced; --c2: #e76624; --c3: #00a888;
+    /* status (reserved) */
+    --good: #0aac23; --warn: #fbb315; --serious: #f18a59; --crit: #dc3c3d;
+    --r: 14px; --r-sm: 8px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  body { min-height: 100vh;
+    background:
+      radial-gradient(900px 420px at 92% -8%, rgba(230,190,99,.10), transparent 65%),
+      radial-gradient(700px 380px at -5% 110%, rgba(51,140,237,.05), transparent 60%),
+      var(--bg); }
+  button, input, select { font: inherit; color: inherit; }
+  .wrap { max-width: 1680px; margin: 0 auto; padding: 18px 24px 32px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--text-2); } .faint { color: var(--text-3); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
+
+  /* ---------- top bar */
+  .top { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand svg { width: 34px; height: 34px; }
+  .brand h1 { margin: 0; font-size: 20px; letter-spacing: .42em; color: var(--gold); font-weight: 700; line-height: 1; }
+  .brand .sub { color: var(--text-3); font-size: 11px; letter-spacing: .22em; margin-top: 4px; }
+  .pill { font-size: 11px; font-weight: 700; letter-spacing: .1em; padding: 3px 9px; border-radius: 999px;
+    border: 1px solid var(--hair-2); color: var(--text-2); }
+  .pill.host { color: var(--gold); border-color: var(--gold-2); }
+  .pill.client { color: #8cc0ef; border-color: #34587a; }
+  .live { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-2); }
+  .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); }
+  .live.on i { background: var(--good); box-shadow: 0 0 0 3px rgba(10,172,35,.18); }
+  .live.off i { background: var(--crit); }
+  .grow { flex: 1; }
+
+  .goals { display: flex; gap: 4px; background: var(--card); border: 1px solid var(--hair); border-radius: 12px; padding: 4px; }
+  .goal { all: unset; cursor: pointer; display: grid; grid-template-columns: 20px auto; gap: 0 8px; align-items: center;
+    padding: 7px 14px 7px 10px; border-radius: 9px; color: var(--text-2); transition: background .15s, color .15s; }
+  .goal svg { width: 18px; height: 18px; grid-row: span 2; opacity: .8; }
+  .goal b { font-size: 13px; font-weight: 650; }
+  .goal span { font-size: 11px; color: var(--text-3); }
+  .goal:hover { background: var(--card-2); color: var(--text); }
+  .goal.on { background: var(--gold); color: #1a130a; }
+  .goal.on span { color: #4a3a1c; } .goal.on svg { opacity: 1; }
+
+  /* ---------- grid + cards */
+  .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+  .s3 { grid-column: span 3; } .s4 { grid-column: span 4; } .s5 { grid-column: span 5; }
+  .s6 { grid-column: span 6; } .s7 { grid-column: span 7; } .s8 { grid-column: span 8; } .s12 { grid-column: span 12; }
+  .card { background: var(--card); border: 1px solid var(--hair); border-radius: var(--r); padding: 16px 18px; min-width: 0; }
+  .card > header { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+  .card h2 { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-2); }
+  .card h2 + .note { color: var(--text-3); font-size: 12px; }
+  .card header .grow + * { margin-left: auto; }
+  .link { all: unset; cursor: pointer; font-size: 12px; color: var(--text-3); }
+  .link:hover { color: var(--text); }
+
+  /* ---------- brick kinds: one hue, dull to gold (ordinal ramp, validated on #1c1610) */
+  :root { --k0: #6a5636; --k1: #94783f; --k2: #bd9a4b; --k3: #e6be63; --info: #8cc0ef; }
+  .tone-gold { color: var(--gold); } .tone-warn { color: var(--warn); } .tone-danger { color: var(--crit); }
+  .tone-good { color: var(--good); } .tone-info { color: var(--info); }
+
+  /* ---------- hero */
+  .hero { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 14px;
+    background: linear-gradient(160deg, #2a2014 0%, var(--card) 55%); border-color: #4a3a22; }
+  .hero::after { content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(230,190,99,.16), transparent 70%); pointer-events: none; }
+  .status { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; background: var(--well); border: 1px solid var(--hair); }
+  .status svg { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+  .status b { display: block; font-size: 13.5px; }
+  .status span { color: var(--text-2); font-size: 12.5px; }
+  .eyebrow { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+  .hero h3 { margin: 2px 0 0; font-size: 30px; line-height: 1.15; font-weight: 700; letter-spacing: -.01em; }
+  .hero .why { color: var(--text-2); margin-top: 4px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 6px; background: var(--card-2); border: 1px solid var(--hair-2); color: var(--text-2); white-space: nowrap; }
+  .price { display: flex; align-items: baseline; gap: 8px; margin-top: auto; }
+  .price .big { font-size: 26px; font-weight: 700; }
+  .meter { height: 6px; border-radius: 99px; background: var(--well); overflow: hidden; }
+  .meter > i { display: block; height: 100%; border-radius: 99px; background: var(--gold); }
+  .meter.ok > i { background: var(--good); }
+  .afford { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-2); margin-top: 6px; }
+  .ok-t { color: #5fd273; }
+
+  /* ---------- plan */
+  .hero .sum { color: var(--text-2); margin-top: 6px; max-width: 78ch; }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .kpi { background: var(--well); border: 1px solid var(--hair); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+  .kpi .k { font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kpi .v { font-size: 22px; font-weight: 700; line-height: 1.25; margin-top: 3px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .kpi .d { font-size: 12px; color: var(--text-2); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .grade { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 7px; font-size: 13px; font-weight: 800;
+    border: 1px solid var(--hair-2); color: var(--text-2); background: var(--card-2); letter-spacing: 0; vertical-align: 2px; }
+  .grade.top { background: var(--gold); border-color: var(--gold); color: #1a130a; }
+  .grade.lg { min-width: 44px; height: 44px; font-size: 24px; border-radius: 11px; }
+  .notes { display: flex; flex-direction: column; gap: 8px; }
+  .status svg.tone-gold { color: var(--gold); }
+  .cap { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--text-2); margin-top: 6px; }
+
+  /* ---------- prestige now */
+  .scorehead { display: flex; align-items: center; gap: 14px; }
+  .scorehead .big { font-size: 38px; font-weight: 700; line-height: 1.05; letter-spacing: -.015em; }
+  .scorehead .rk { color: var(--text-2); font-size: 13px; margin-top: 2px; }
+  .ladder { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin: 14px 0 8px; }
+  .rung { background: var(--well); border: 1px solid var(--hair); border-radius: 8px; padding: 5px 4px; text-align: center; cursor: default; }
+  .rung b { display: block; font-size: 15px; color: var(--text-3); }
+  .rung span { font-size: 10.5px; color: var(--text-3); }
+  .rung.done { border-color: var(--gold-2); background: var(--gold-wash); } .rung.done b { color: var(--gold); }
+  .rung.cur { border-color: var(--gold); } .rung.cur b { color: var(--text); }
+  .subh { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); font-weight: 700; margin: 16px 0 8px; display: flex; gap: 8px; align-items: baseline; }
+  .subh em { font-style: normal; letter-spacing: 0; text-transform: none; font-weight: 400; margin-left: auto; color: var(--text-2); font-size: 12px; }
+  .tiers { position: relative; margin-top: 30px; }
+  .tiers .bar { display: flex; gap: 2px; height: 10px; }
+  .tiers .bar > i { display: block; height: 100%; min-width: 0; cursor: default; }
+  .tiers .bar > i:first-child { border-radius: 4px 0 0 4px; } .tiers .bar > i:last-child { border-radius: 0 4px 4px 0; }
+  .tiers .bar > i:hover, .tiers .bar > i:focus { filter: brightness(1.2); outline: none; }
+  .tiers .lab { display: flex; gap: 2px; margin-top: 5px; font-size: 11px; color: var(--text-3); }
+  .tiers .lab > span { min-width: 0; overflow: hidden; white-space: nowrap; }
+  .tiers .lab b { color: var(--text-2); font-weight: 650; }
+  .mark { position: absolute; top: -18px; font-size: 10.5px; color: var(--text-2); white-space: nowrap; pointer-events: none; width: 0; display: flex; flex-direction: column; align-items: center; }
+  .mark::after { content: ""; display: block; width: 2px; height: 15px; margin-top: 2px; background: var(--text); border-radius: 2px; box-shadow: 0 0 0 1px var(--card); }
+  .mark.l { align-items: flex-end; } .mark.r { align-items: flex-start; }
+  .mark.plan { color: var(--gold); } .mark.plan::after { background: var(--gold); }
+
+  /* ---------- do next */
+  .acts { list-style: none; margin: 0; padding: 0; }
+  .act { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 2px 12px; padding: 11px 0; border-top: 1px solid var(--hair); }
+  .act:first-child { border-top: 0; padding-top: 2px; }
+  .act .ic { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: var(--well); border: 1px solid var(--hair); grid-row: span 3; }
+  .act .ic svg { width: 17px; height: 17px; }
+  .act .t { font-weight: 650; font-size: 14.5px; align-self: center; }
+  .act:first-child .t { font-size: 17px; }
+  .act .dt { grid-column: 2 / 4; color: var(--text-2); font-size: 12.5px; }
+  .act .pg { grid-column: 2 / 4; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; margin-top: 5px; font-size: 11.5px; color: var(--text-3); }
+  .act .pg .meter { height: 4px; }
+  .tag.gain { color: var(--gold); border-color: var(--gold-2); background: var(--gold-wash); font-weight: 650; }
+
+  /* ---------- strategy pillars */
+  .pil { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 2px 10px; padding: 10px 0; border-top: 1px solid var(--hair); }
+  .pil:first-child { border-top: 0; padding-top: 2px; }
+  .pil .n { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700;
+    background: var(--card-2); border: 1px solid var(--hair-2); color: var(--text-2); grid-row: span 2; }
+  .pil .n svg { width: 13px; height: 13px; }
+  .pil.done .n { background: var(--gold); border-color: var(--gold); color: #1a130a; }
+  .pil.lost .n { border-color: var(--crit); color: var(--crit); }
+  .pil .t { font-weight: 650; align-self: center; }
+  .pil .x { grid-column: 2 / 4; color: var(--text-2); font-size: 12.5px; }
+
+  /* ---------- roadmap phases */
+  .phs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .ph { all: unset; cursor: pointer; box-sizing: border-box; background: var(--well); border: 1px solid var(--hair); border-radius: 10px; padding: 9px 11px; min-width: 0; }
+  .ph > span { display: block; }
+  .ph:hover { border-color: var(--hair-2); }
+  .ph:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .ph.sel { border-color: var(--gold-2); background: linear-gradient(180deg, var(--gold-wash), var(--well)); }
+  .ph .ps { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--text-3); display: flex; align-items: center; gap: 5px; }
+  .ph .ps svg { width: 11px; height: 11px; }
+  .ph.now .ps { color: var(--gold); }
+  .ph .t { font-weight: 650; font-size: 13px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ph .r { font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ph .meter { height: 4px; margin: 7px 0 4px; }
+  .phgoal { color: var(--text-2); margin-bottom: 6px; max-width: 90ch; }
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .step { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 1px 10px; padding: 8px 0; border-top: 1px solid var(--hair); }
+  .step .ck { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--hair-2); grid-row: span 2; margin-top: 1px; color: var(--text-3); }
+  .step .ck svg { width: 12px; height: 12px; }
+  .step.done .ck { background: var(--gold); border-color: var(--gold); color: #1a130a; }
+  .step.locked .ck { border-style: dashed; }
+  .step.lost .ck { border-color: var(--crit); color: var(--crit); }
+  .step .t { font-weight: 600; }
+  .step.done .t { color: var(--text-2); font-weight: 500; }
+  .step .w { grid-column: 2; color: var(--text-3); font-size: 12px; }
+  .step .m { grid-column: 3; grid-row: 1 / 3; text-align: right; font-size: 12px; color: var(--text-2); align-self: center; white-space: nowrap; }
+  .step .m b { display: block; color: var(--text); font-size: 13px; font-weight: 650; }
+
+  /* ---------- pyramid shell */
+  .shell { display: flex; flex-direction: column; gap: 2px; align-items: center; padding: 6px 14px 4px; }
+  .lay { display: flex; gap: 1px; height: 9px; min-width: 7px; cursor: default; position: relative; }
+  .lay > i { display: block; height: 100%; min-width: 0; }
+  .lay > i:first-child { border-radius: 2px 0 0 2px; } .lay > i:last-child { border-radius: 0 2px 2px 0; } .lay > i:only-child { border-radius: 2px; }
+  .lay > i.e, .legend i.e { background: var(--well); box-shadow: inset 0 0 0 1px var(--hair-2); }
+  .lay.cur::before { content: ""; position: absolute; left: -11px; top: 0.5px; border: 4px solid transparent; border-left-color: var(--text); }
+  .lay:hover, .lay:focus { filter: brightness(1.3); outline: none; }
+  .shellsum { font-size: 12.5px; color: var(--text-2); margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--hair); }
+  .shellsum b { color: var(--text); font-weight: 650; }
+  .chips { display: inline-flex; gap: 4px; }
+  .chips .chip { padding: 3px 9px; font-size: 11.5px; }
+
+  /* ---------- plans + score sheet */
+  .tbl-wrap.free { max-height: none; }
+  .plans th { cursor: default; }
+  .plans td { vertical-align: middle; }
+  .plans td:first-child { min-width: 290px; }
+  .plans tr.best td { background: var(--gold-wash); }
+  .plans .pt { font-weight: 650; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .plans .need { display: flex; gap: 6px; align-items: center; color: var(--text-2); }
+  .plans .need svg { width: 13px; height: 13px; flex: none; }
+  .plans .bar { height: 4px; border-radius: 99px; background: var(--well); margin-top: 5px; min-width: 84px; }
+  .plans .bar > i { display: block; height: 100%; border-radius: 99px; background: var(--gold); min-width: 2px; }
+  .seg.mini { height: 4px; margin: 5px 0 0; gap: 1px; min-width: 60px; }
+  .badge { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--hair-2); color: var(--text-2); white-space: nowrap; }
+  .badge.pick { background: var(--gold); border-color: var(--gold); color: #1a130a; }
+  .ln { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 7px 0; border-top: 1px solid var(--hair); }
+  .ln:first-child, .subh + .ln { border-top: 0; padding-top: 0; }
+  .ln .t { font-weight: 600; }
+  .ln .w { grid-column: 1; color: var(--text-3); font-size: 12px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .ln .p { grid-row: 1 / 3; grid-column: 2; align-self: center; text-align: right; font-weight: 650; white-space: nowrap; }
+  .ln .p small { display: block; color: var(--text-3); font-weight: 400; font-size: 11.5px; }
+  .total { display: flex; justify-content: space-between; gap: 12px; padding-top: 9px; margin-top: 2px; border-top: 1px solid var(--hair-2); font-weight: 650; }
+  .total span:first-child { color: var(--text-2); font-weight: 400; }
+
+  /* ---------- simulation inputs */
+  .kv { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; margin: 0; }
+  .kv > div { display: contents; }
+  .kv dt, .kv dd { margin: 0; padding: 7px 0; border-top: 1px solid var(--hair); }
+  .kv > div:first-child dt, .kv > div:first-child dd { border-top: 0; padding-top: 0; }
+  .kv dt { color: var(--text-2); }
+  .kv dt small { display: block; color: var(--text-3); font-size: 11.5px; }
+  .kv dd { text-align: right; font-weight: 600; white-space: nowrap; }
+
+  /* ---------- stat tiles */
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .tile { background: var(--card); border: 1px solid var(--hair); border-radius: var(--r); padding: 14px 16px 12px; min-width: 0; display: flex; flex-direction: column; }
+  .tile .k { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-2); font-weight: 700; display: flex; gap: 8px; }
+  .tile .k em { font-style: normal; color: var(--text-3); letter-spacing: 0; text-transform: none; font-weight: 400; margin-left: auto; }
+  .tile .v { font-size: 30px; font-weight: 700; line-height: 1.1; margin-top: 6px; letter-spacing: -.01em; }
+  .tile .v small { font-size: 14px; font-weight: 500; color: var(--text-2); margin-left: 4px; letter-spacing: 0; }
+  .tile .d { font-size: 12.5px; color: var(--text-2); margin-top: 2px; }
+  .tile .meter { margin-top: 10px; }
+  .spark { position: relative; height: 40px; margin-top: auto; padding-top: 8px; }
+  .spark svg { display: block; width: 100%; height: 40px; overflow: visible; }
+  .spark .empty { position: absolute; inset: 8px 0 0; display: grid; place-items: center; font-size: 11.5px; color: var(--text-3); border-top: 1px solid var(--hair); }
+
+  /* ---------- lists */
+  .rows { display: flex; flex-direction: column; }
+  .row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-top: 1px solid var(--hair); align-items: center; }
+  .row:first-child { border-top: 0; padding-top: 2px; }
+  .rank { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11.5px; font-weight: 700;
+    background: var(--card-2); border: 1px solid var(--hair-2); color: var(--text-2); grid-row: span 2; align-self: start; }
+  .row .nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .sub { grid-column: 2 / 4; display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 12px; align-items: center; }
+  .row .sub .why { color: var(--text-3); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .pr { font-weight: 650; text-align: right; }
+  .row .pr small { color: var(--text-3); font-weight: 400; }
+  .row .meter { height: 4px; }
+  .row .when { font-size: 11px; color: var(--text-3); text-align: right; margin-top: 2px; }
+
+  /* ---------- production flow */
+  .flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; position: relative; }
+  .stage { position: relative; background: var(--well); border: 1px solid var(--hair); border-radius: 10px; padding: 10px 10px 9px; text-align: center; }
+  .stage:not(:last-child)::after { content: ""; position: absolute; right: -9px; top: 50%; width: 8px; height: 8px;
+    border-top: 2px solid var(--hair-2); border-right: 2px solid var(--hair-2); transform: translate(0, -50%) rotate(45deg); }
+  .stage svg { width: 20px; height: 20px; color: var(--text-2); }
+  .stage .n { font-size: 20px; font-weight: 700; line-height: 1.1; margin-top: 2px; }
+  .stage .l { font-size: 11px; color: var(--text-3); letter-spacing: .06em; text-transform: uppercase; }
+  .stage.hot { border-color: var(--warn); background: linear-gradient(180deg, rgba(251,179,21,.10), var(--well)); }
+  .stage.hot svg { color: var(--warn); }
+  .stage .flag { position: absolute; left: 50%; top: -9px; transform: translateX(-50%); font-size: 10px; font-weight: 700; letter-spacing: .08em;
+    background: var(--warn); color: #1a1205; padding: 1px 7px; border-radius: 99px; white-space: nowrap; }
+  .seg { display: flex; gap: 2px; height: 14px; margin: 16px 0 8px; }
+  .seg > i { display: block; height: 100%; min-width: 0; cursor: default; transition: filter .12s; }
+  .seg > i:first-child { border-radius: 4px 0 0 4px; } .seg > i:last-child { border-radius: 0 4px 4px 0; }
+  .seg > i:only-child { border-radius: 4px; }
+  .seg > i:hover, .seg > i:focus { filter: brightness(1.25); outline: none; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--text-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 10px; height: 10px; border-radius: 3px; }
+  .legend b { color: var(--text); font-weight: 650; }
+  .refs { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .ref { display: grid; grid-template-columns: minmax(0, 1fr) 110px 110px; gap: 12px; align-items: center; font-size: 12.5px;
+    padding-top: 8px; border-top: 1px solid var(--hair); }
+  .ref .meter { height: 4px; margin-top: 4px; }
+  .ref .meter > i { background: var(--c1); }
+  .ref .meter.out > i { background: var(--gold); }
+  .ref .meter.full > i { background: var(--warn); }
+
+  /* ---------- roadmap */
+  .road { position: relative; height: 40px; margin: 0 6px 10px; }
+  .road .track { position: absolute; left: 0; right: 0; top: 15px; height: 4px; border-radius: 99px; background: var(--well); }
+  .road .tick { position: absolute; top: 9px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; display: grid; place-items: center; cursor: default; }
+  .road .tick::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 2px var(--card); }
+  .road .tick.layer::before { background: var(--text); }
+  .road .tick:hover::before, .road .tick:focus::before { transform: scale(1.3); }
+  .road .tick:focus { outline: none; }
+  .road .now { position: absolute; left: 0; top: 26px; font-size: 10.5px; color: var(--text-3); }
+  .road .end { position: absolute; right: 0; top: 26px; font-size: 10.5px; color: var(--text-3); }
+  .tl { list-style: none; margin: 0; padding: 0; position: relative; }
+  .tl::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 2px; background: var(--hair); }
+  .tl li { position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 0 10px; padding: 7px 0; }
+  .tl li::before { content: ""; position: absolute; left: 1px; top: 13px; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--card); border: 2px solid var(--gold-2); }
+  .tl li.layer::before { border-color: var(--text-2); }
+  .tl li.soon::before { background: var(--gold); border-color: var(--gold); }
+  .tl .nm { grid-column: 2; font-weight: 600; }
+  .tl .w { grid-column: 2; color: var(--text-3); font-size: 12px; }
+  .tl .at { grid-column: 3; grid-row: 1 / 3; text-align: right; font-size: 12px; color: var(--text-3); align-self: center; }
+  .tl .at b { display: block; color: var(--text); font-size: 13px; font-weight: 650; }
+
+  /* ---------- team + tips */
+  .tu { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 9px 0; border-top: 1px solid var(--hair); }
+  .tu:first-child { border-top: 0; padding-top: 0; }
+  .tu .nm { font-weight: 600; }
+  .tu .d { grid-column: 1 / 3; font-size: 12px; color: var(--text-3); }
+  .pips { display: inline-flex; gap: 3px; margin-left: 8px; vertical-align: 1px; }
+  .pips i { width: 14px; height: 5px; border-radius: 2px; background: var(--hair-2); }
+  .pips i.f { background: var(--gold); }
+  .tips { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .tips li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; color: var(--text); }
+  .tips svg { width: 16px; height: 16px; color: var(--gold); margin-top: 2px; }
+  .me { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--hair); }
+  .me div { text-align: center; }
+  .me b { display: block; font-size: 20px; font-weight: 700; }
+  .me span { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ---------- catalog */
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .search { background: var(--well); border: 1px solid var(--hair-2); border-radius: 9px; padding: 7px 11px; min-width: 220px; outline: none; }
+  .search:focus { border-color: var(--gold-2); }
+  .chip { all: unset; cursor: pointer; font-size: 12px; padding: 5px 11px; border-radius: 99px; border: 1px solid var(--hair-2); color: var(--text-2); }
+  .chip:hover { color: var(--text); }
+  .chip.on { background: var(--gold-wash); border-color: var(--gold-2); color: var(--gold); }
+  .sep { width: 1px; height: 20px; background: var(--hair-2); margin: 0 4px; }
+  .tbl-wrap { overflow: auto; max-height: 460px; border: 1px solid var(--hair); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { position: sticky; top: 0; background: var(--card-2); text-align: left; font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--text-2); font-weight: 700; padding: 9px 12px; border-bottom: 1px solid var(--hair-2); cursor: pointer; user-select: none; white-space: nowrap; }
+  th.r, td.r { text-align: right; }
+  th .arr { color: var(--gold); margin-left: 4px; }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  tr:hover td { background: rgba(255,255,255,.02); }
+  td .d { color: var(--text-3); font-size: 12px; margin-top: 1px; max-width: 520px; }
+  .st { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; }
+  .st i { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* ---------- tooltip, empty, footer */
+  #tip { position: fixed; z-index: 10; pointer-events: none; background: #0b0906; border: 1px solid var(--hair-2); border-radius: 8px;
+    padding: 7px 10px; font-size: 12px; color: var(--text-2); box-shadow: 0 8px 24px rgba(0,0,0,.45); max-width: 280px; opacity: 0; transition: opacity .08s; }
+  #tip b { display: block; color: var(--text); font-size: 13.5px; font-weight: 650; }
+  #tip.show { opacity: 1; }
+  .waiting { display: grid; place-items: center; text-align: center; min-height: 60vh; color: var(--text-2); }
+  .waiting svg { width: 64px; height: 64px; margin-bottom: 14px; opacity: .9; }
+  .waiting b { display: block; font-size: 18px; color: var(--text); margin-bottom: 4px; }
+  .stale .grid { opacity: .55; transition: opacity .3s; }
+  footer { margin-top: 18px; text-align: center; font-size: 12px; color: var(--text-3); }
+
+  .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .card h2 { white-space: nowrap; }
+  .card h2 + .note { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 1400px) {
+    .grid { grid-auto-flow: dense; }
+    .grid > * { order: 9; }
+    .grid > .c-plan { order: 1; } .grid > .c-next { order: 2; } .grid > .c-score { order: 3; } .grid > .c-pillars { order: 4; }
+    .s3, .s4, .s5 { grid-column: span 6; } .s7, .s8 { grid-column: span 12; }
+  }
+  @media (max-width: 900px) {
+    .grid > * { grid-column: span 12 !important; }
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .phs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .goals { width: 100%; }
+    .goal span { display: none; }
+    .goal { flex: 1 1 0; min-width: 0; padding: 7px 8px; grid-template-columns: 18px minmax(0, 1fr); gap: 0 6px; }
+    .goal b { font-size: 12px; line-height: 1.25; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-scarab" viewBox="0 0 48 48"><circle cx="24" cy="11" r="7" fill="currentColor" opacity=".9"/><ellipse cx="24" cy="30" rx="9" ry="11" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M24 19v22M15 26c-5-1-8-4-10-8M33 26c5-1 8-4 10-8M15 34c-4 1-7 3-9 7M33 34c4 1 7 3 9 7" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="i-speed" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-value" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-balance" viewBox="0 0 24 24"><path d="M12 3v18M5 21h14M4 8h16M7 8l-3 6a3 3 0 0 0 6 0zM17 8l-3 6a3 3 0 0 0 6 0z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="i-xp" viewBox="0 0 24 24"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2 20h20z" fill="currentColor"/><path d="M12 9v5M12 17v.5" stroke="#1a1205" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-good" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m7.5 12.5 3 3 6-6.5" fill="none" stroke="#06200b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 11v6M12 7.5v.5" stroke="#0b1622" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-clay" viewBox="0 0 24 24"><path d="M4 17c0-4 3-7 8-7s8 3 8 7zM9 10c0-2 1.5-4 3-6 1.5 2 3 4 3 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-mold" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 7v11M15 7v11" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M7 12V6a1.5 1.5 0 0 1 3 0v5V4.5a1.5 1.5 0 0 1 3 0V11V5.5a1.5 1.5 0 0 1 3 0V12v-3a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3.5L3.5 13a1.5 1.5 0 0 1 2.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-gem" viewBox="0 0 24 24"><path d="M6 4h12l3 5-9 11L3 9zM3 9h18M9 4l3 16 3-16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pyr" viewBox="0 0 24 24"><path d="M12 3 2 20h20zM7 12h10M4.5 16h15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="M4 19h16M5 16 3.5 7l5 4L12 4l3.5 7 5-4L19 16z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="15" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 10.5 6 3M15 10.5 18 3M10 3l2 4.5L14 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 7.6-1.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-carve" viewBox="0 0 24 24"><path d="M4 20l4.5-1L20 7.5 16.5 4 5 15.5zM14 6.5l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-build" viewBox="0 0 24 24"><path d="M12 4 3 9l9 5 9-5zM3 14l9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5v9M14.5 9.5h-3.7a1.3 1.3 0 0 0 0 2.6h2.4a1.3 1.3 0 0 1 0 2.6H9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="wrap" id="app">
+  <div class="top">
+    <div class="brand">
+      <svg style="color:var(--gold)"><use href="#i-scarab"/></svg>
+      <div><h1>KHEPRI</h1><div class="sub">GUIDE</div></div>
+    </div>
+    <span id="role" class="pill">—</span>
+    <span id="live" class="live"><i></i><span>connecting</span></span>
+    <div class="grow"></div>
+    <div class="goals" role="tablist" aria-label="Goal">
+      <button class="goal" data-g="prestige" role="tab"><svg><use href="#i-crown"/></svg><b>Max prestige</b><span>highest score</span></button>
+      <button class="goal" data-g="tier" role="tab"><svg><use href="#i-clock"/></svg><b>Keep the time bonus</b><span>stay in the tier</span></button>
+      <button class="goal" data-g="rank" role="tab"><svg><use href="#i-medal"/></svg><b>Best rank</b><span>least work</span></button>
+      <button class="goal" data-g="speed" role="tab"><svg><use href="#i-speed"/></svg><b>Fastest finish</b><span>to the capstone</span></button>
+    </div>
+  </div>
+
+  <div id="body"><div class="waiting"><div><svg style="color:var(--gold)"><use href="#i-scarab"/></svg><b>Waiting for the game</b>Start the game with Khepri installed. This page updates by itself.</div></div></div>
+
+  <footer>The guide reads the pyramid brick by brick and scores every plan with the game's own prestige rules. Times use your measured rates, and the usual pace for stages you have not reached yet (marked ≈). Steps tick themselves off from the game data.</footer>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const tx = v => esc(String(v ?? '').replace(/\bx(?=\d)/g, '×'));          // the plugin writes x1.5, the page shows ×1.5
+const num = n => Math.round(n ?? 0).toLocaleString('en-US');
+const fix = (n, d = 1) => (n ?? 0).toFixed(d);
+const sc = n => { n = n ?? 0; const a = Math.abs(n); return a >= 1e7 ? (n / 1e6).toFixed(1) + 'M' : a >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : a >= 1e5 ? Math.round(n / 1e3) + 'k' : num(n); };
+const mult = m => '×' + (+(m ?? 1).toFixed(3));
+function dur(s) {
+  if (s == null || s < 0 || !isFinite(s)) return '—';
+  s = Math.round(s);
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  return h ? `${h} h ${String(m).padStart(2, '0')} m` : m ? `${m} m ${String(x).padStart(2, '0')} s` : `${x} s`;
+}
+const durH = min => min == null || min < 0 || !isFinite(min) ? '—' : min < 60 ? Math.max(1, Math.round(min)) + ' m' : fix(min / 60, 1) + ' h';
+const hoursLabel = h => h < 10 ? fix(h, 1) + ' h' : Math.round(h) + ' h';
+const titleCase = t => t && t === t.toUpperCase() ? t.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()) : t;
+const ICON = { Clay: 'i-clay', Dry: 'i-mold', Collect: 'i-hand', Refine: 'i-gem', Place: 'i-pyr' };
+const icon = (id, cls = '') => `<svg class="${cls}"><use href="#${id}"/></svg>`;
+const tipAttr = (title, body) => `data-tt="${esc(title)}" data-tb="${esc(body)}" tabindex="0"`;
+const KIND = ['plain', 'polished', 'glazed', 'golden'];
+const KCOL = ['var(--k0)', 'var(--k1)', 'var(--k2)', 'var(--k3)'];
+const WAIT = msg => `<div class="faint" style="padding:6px 0">${esc(msg)}</div>`;
+const READING = 'Reading the pyramid: the first score takes a few seconds.';
+let TOPG = 'S';
+const grade = (g, cls = '') => g ? `<span class="grade ${g === TOPG ? 'top' : ''} ${cls}">${esc(g)}</span>` : '';
+const pv = s => s.prestige && s.prestige.ready ? s.prestige : null;
+
+// ---------------------------------------------------------------- state
+let S = null, pending = null;
+const hist = [];                       // {t, bpm, cpm}
+const ui = { q: '', role: 'All', status: 'Buyable', sort: 'price', dir: 1, phase: null, shell: 'edge' };
+const last = {};                       // section -> last rendered key
+
+// ---------------------------------------------------------------- goal
+document.querySelectorAll('.goal').forEach(b => b.addEventListener('click', () => {
+  pending = b.dataset.g; markGoal(pending);
+  fetch('/api/cmd?c=goal&a=' + encodeURIComponent(pending), { method: 'POST' }).catch(() => {});
+}));
+function markGoal(g) {
+  document.querySelectorAll('.goal').forEach(b => { const on = b.dataset.g === g; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+}
+
+// ---------------------------------------------------------------- tooltip (delegated; text via textContent)
+const tip = $('#tip');
+function showTip(el, x, y) {
+  tip.replaceChildren();
+  const b = document.createElement('b'); b.textContent = el.dataset.tt; tip.append(b);
+  if (el.dataset.tb) tip.append(document.createTextNode(el.dataset.tb));
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, x + 14)) + 'px';
+  tip.style.top = Math.max(8, y - h - 12) + 'px';
+  tip.classList.add('show');
+}
+document.addEventListener('pointermove', e => {
+  const el = e.target.closest?.('[data-tt]');
+  if (el) showTip(el, e.clientX, e.clientY); else tip.classList.remove('show');
+});
+document.addEventListener('focusin', e => {
+  const el = e.target.closest?.('[data-tt]');
+  if (el) { const r = el.getBoundingClientRect(); showTip(el, r.left + r.width / 2, r.top); }
+});
+document.addEventListener('focusout', () => tip.classList.remove('show'));
+
+// ---------------------------------------------------------------- poll
+async function poll() {
+  try {
+    const r = await fetch('/api/state', { cache: 'no-store' });
+    const s = await r.json();
+    setLive(true);
+    S = s; render();
+  } catch { setLive(false); }
+  setTimeout(poll, 1000);
+}
+function setLive(on) {
+  const l = $('#live'); l.className = 'live ' + (on ? 'on' : 'off');
+  l.lastChild.textContent = on ? 'live' : 'game not reachable';
+  $('#app').classList.toggle('stale', !on);
+}
+
+// ---------------------------------------------------------------- render
+function render() {
+  const s = S;
+  if (s.goal) { if (pending === s.goal) pending = null; markGoal(pending || s.goal); }
+  const role = $('#role');
+  role.textContent = s.ok ? (s.host ? 'HOST' : 'CLIENT') : '—';
+  role.className = 'pill ' + (s.ok ? (s.host ? 'host' : 'client') : '');
+  if (!s.ok) {
+    last.layout = null;
+    $('#body').innerHTML = `<div class="waiting"><div><svg style="color:var(--gold)"><use href="#i-scarab"/></svg><b>${esc(s.why || 'Waiting for the game')}</b>This page updates by itself.</div></div>`;
+    return;
+  }
+  const now = Date.now();
+  if (!hist.length || now - hist[hist.length - 1].t >= 5000) {
+    hist.push({ t: now, bpm: s.bricksPerSec * 60, cpm: s.coinsPerSec * 60 });
+    while (hist.length && now - hist[0].t > 15 * 60000) hist.shift();
+  }
+  if (last.layout !== 'game') { buildLayout(); last.layout = 'game'; for (const k in last) if (k !== 'layout') delete last[k]; }
+  const g = s.guide || null, p = pv(s), pl = s.plan || {};
+  if (p && p.rules && p.rules.ranks && p.rules.ranks.length) TOPG = p.rules.ranks[p.rules.ranks.length - 1].grade;
+  const head = g && { ...g, next: 0, phases: 0, pillars: 0, rules: 0 };
+  section('plan', [head, p && [p.grade, p.rank]], renderPlan);
+  section('score', [p && [p.total, p.grade, p.points, p.mult, p.tier, Math.round(p.tierLeft / 5), p.crew, p.soloTotal, Math.round(p.activeSeconds / 5), p.activeExact], g && [g.planId, Math.round(g.planMinutes)], s.prestige && s.prestige.why], renderScore);
+  section('next', [g && g.next], renderNext);
+  section('pillars', [g && g.pillars], renderPillars);
+  section('phases', [g && g.phases, ui.phase], renderPhases);
+  section('shell', [p && p.shell, p && p.currentLayer, ui.shell], renderShell);
+  section('plans', [p && p.scenarios.map(x => ({ ...x, jobs: 0 })), p && p.total], renderPlans);
+  section('sheet', [p && p.lines, p && p.objectives, p && p.total], renderSheet);
+  section('tiles', [s.placed, s.totalCells, s.bricksPerSec, s.coinsPerSec, s.coins, pl.eta, p && [p.tier, Math.round(p.tierLeft / 5)], hist.length], renderTiles);
+  section('buy', [pl.buy, s.coins], renderBuy);
+  section('flow', [s.molds, s.refiners, s.roles, pl.bottleneck, s.bricksPerSec], renderFlow);
+  section('road', [pl.upcoming, s.placed], renderRoad);
+  section('team', [s.teamUps, s.placed, s.coins], renderTeam);
+  section('rules', [g && g.rules, s.speedLv, s.strengthLv, s.shabti, Math.round(s.session / 60)], renderRules);
+  section('inputs', [p && [p.ratePerMin, p.crew, p.carvePerMin, p.chiselSeconds, p.holes, p.handShare, p.handRoom, p.activeExact, p.sourcesExact, Math.round(p.activeSeconds / 10), Math.round(p.ms / 25), p.canMake, p.canCarve], s.placed], renderInputs);
+  section('cat', [s.items, s.coins, s.placed, ui], renderCatalog);
+}
+function section(id, deps, fn) {
+  const key = JSON.stringify(deps);
+  if (last[id] === key) return;
+  last[id] = key; fn($('#' + id), S);
+}
+
+function buildLayout() {
+  $('#body').innerHTML = `
+  <div class="grid">
+    <section class="card hero s7 c-plan" id="plan"></section>
+    <section class="card s5 c-score"><header><h2>Prestige now</h2><span class="note" id="scoreNote"></span></header><div id="score"></div></section>
+
+    <section class="card s7 c-next"><header><h2>Do next</h2><span class="note" id="nextNote"></span></header><div id="next"></div></section>
+    <section class="card s5 c-pillars"><header><h2>The strategy</h2><span class="note">five levers, biggest first</span></header><div id="pillars"></div></section>
+
+    <section class="card s8"><header><h2>Roadmap</h2><span class="note" id="roadNote"></span></header><div id="phases"></div></section>
+    <section class="card s4"><header><h2>Pyramid shell</h2><span class="note" id="shellNote"></span><span class="grow"></span>
+      <span class="chips" id="shellModes"><button class="chip" data-m="edge">Edge</button><button class="chip" data-m="inside">Inside</button><button class="chip" data-m="table">Table</button></span></header><div id="shell"></div></section>
+
+    <section class="card s8"><header><h2>Plans compared</h2><span class="note" id="plansNote"></span></header><div class="tbl-wrap free"><table id="plans" class="plans"></table></div></section>
+    <section class="card s4"><header><h2>Score sheet</h2><span class="note">as the game scores it now</span></header><div id="sheet"></div></section>
+
+    <div class="s12"><div class="tiles" id="tiles"></div></div>
+
+    <section class="card s4"><header><h2>Production line</h2><span class="note" id="flowNote"></span></header><div id="flow"></div></section>
+    <section class="card s4"><header><h2>Shopping list</h2><span class="note" id="buyNote"></span></header><div id="buy" class="rows"></div></section>
+    <section class="card s4"><header><h2>Coming up</h2><span class="note">by team bricks</span></header><div id="road"></div></section>
+
+    <section class="card s4"><header><h2>Team upgrades</h2><span class="note">shared by everyone</span></header><div id="team"></div></section>
+    <section class="card s4"><header><h2>Standing rules</h2><span class="note">true the whole run</span></header><div id="rules"></div></section>
+    <section class="card s4"><header><h2>What the simulation uses</h2><span class="note">read from your game</span></header><div id="inputs"></div></section>
+
+    <section class="card s12"><header><h2>Blueprint catalog</h2><span class="note" id="catNote"></span></header>
+      <div class="filters" id="catFilters"></div><div class="tbl-wrap"><table id="cat"></table></div></section>
+  </div>`;
+  $('#shellModes').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { ui.shell = b.dataset.m; render(); } });
+  buildFilters();
+}
+
+// ---------------------------------------------------------------- the plan
+const note = (tone, ic, title, text) => `<div class="status">${icon(ic, 'tone-' + tone)}<div><b>${tx(title)}</b><span>${tx(text)}</span></div></div>`;
+const kpi = (k, v, d) => `<div class="kpi"><div class="k">${k}</div><div class="v num">${v}</div><div class="d">${d || '&nbsp;'}</div></div>`;
+function renderPlan(el, s) {
+  const g = s.guide || {}, p = pv(s);
+  const rough = g.planRough ? '≈ ' : '';
+  let html = `<div><div class="eyebrow">Strategy · ${tx(g.goalTitle || '')}</div>
+      <h3>${tx(g.planId ? g.title : (g.title || 'Reading the pyramid…'))}</h3>
+      <div class="sum">${tx(g.summary || g.goalBlurb || '')}</div></div>`;
+  if (p && g.planId) {
+    const hours = g.planMinutes / 60, gain = g.planTotal - g.nowTotal;
+    const pct = g.planTotal > 0 ? Math.min(100, g.nowTotal / g.planTotal * 100) : 0;
+    html += `<div class="kpis">
+      ${kpi('Prestige now', sc(g.nowTotal) + grade(p.grade), esc(p.rank || ''))}
+      ${kpi('This plan ends at', rough + sc(g.planTotal) + grade(g.planGrade), esc(g.planRank || ''))}
+      ${kpi('Work left', rough + (hours >= 1 ? dur(g.planMinutes * 60).replace(/ \d+ s$/, '') : durH(g.planMinutes)), hours > 0.05 && gain > 0 ? '+' + sc(gain / hours) + ' prestige an hour' : '')}
+      ${kpi('Crowned in', mult(g.planTierMult), esc(g.planTier || ''))}
+    </div>
+    <div><div class="meter" ${tipAttr(num(g.nowTotal) + ' of ' + num(g.planTotal), 'prestige on the pyramid now, against what this plan ends at')}><i style="width:${pct}%"></i></div>
+      <div class="cap"><span>${fix(pct, pct < 10 ? 1 : 0)}% of this plan's score is on the pyramid</span><span class="num">${num(g.nowTotal)} / ${num(g.planTotal)}</span></div></div>`;
+  }
+  const notes = [];
+  if (g.planBlocker) notes.push(note('warn', 'i-warn', 'Needed first', g.planBlocker));
+  if (g.planWaits) notes.push(note('info', 'i-info', 'Opens later', g.planWaits));
+  if (g.stage) notes.push(note('gold', 'i-pyr', 'Stage: ' + g.stage, g.stageGoal || ''));
+  if (!p) notes.push(note('info', 'i-info', 'Scoring', (s.prestige && s.prestige.why) || READING));
+  html += `<div class="notes">${notes.join('')}</div>`;
+  el.innerHTML = html;
+}
+
+// ---------------------------------------------------------------- prestige now: score, rank ladder, time tiers
+function renderScore(el, s) {
+  const p = pv(s), g = s.guide || {};
+  if (!p) { $('#scoreNote').textContent = ''; el.innerHTML = WAIT((s.prestige && s.prestige.why) || READING); return; }
+  $('#scoreNote').textContent = `${num(p.points)} points ${mult(p.mult)}`;
+  const ranks = p.rules.ranks || [];
+  let cur = 0; ranks.forEach((r, i) => { if (p.total >= r.at) cur = i; });
+  const next = ranks[cur + 1];
+  const pct = next ? Math.min(100, (p.total - ranks[cur].at) / Math.max(1, next.at - ranks[cur].at) * 100) : 100;
+  const ladder = ranks.map((r, i) => `<div class="rung ${i <= cur ? 'done' : ''} ${i === cur ? 'cur' : ''}" ${tipAttr(r.grade + ' · ' + r.title, 'from ' + num(r.at) + ' prestige')}><b>${esc(r.grade)}</b><span class="num">${sc(r.at)}</span></div>`).join('');
+
+  const tiers = p.rules.tiers || [];
+  const ends = tiers.filter(t => t.endsAtHours > 0).map(t => t.endsAtHours);
+  const span = (ends.length ? Math.max(...ends) : 1) * 1.2;
+  const nowH = p.activeSeconds / 3600, planH = g.planId ? nowH + g.planMinutes / 60 : null;
+  let prev = 0;
+  const segs = tiers.map((t, i) => {
+    const end = t.endsAtHours > 0 ? t.endsAtHours : span, w = Math.max(0.01, end - prev);
+    prev = end;
+    return { t, w, end: t.endsAtHours > 0 ? end : null, col: KCOL[Math.max(0, 3 - i)] };
+  });
+  const bar = segs.map(q => `<i style="flex:${q.w.toFixed(3)};background:${q.col}" ${tipAttr(q.t.title + ' · ' + mult(q.t.mult),
+    q.end ? 'capstone before ' + dur(q.end * 3600).replace(/ \d+ s$/, '') + ' of play' + (q.t.left > 0 ? ' · ' + dur(q.t.left).replace(/ \d+ s$/, '') + ' from now' : ' · over') : 'any later than that')}></i>`).join('');
+  const labs = segs.map(q => `<span style="flex:${q.w.toFixed(3)}"><b>${mult(q.t.mult)}</b>${q.end ? ' to ' + hoursLabel(q.end) : ' after'}</span>`).join('');
+  const xNow = Math.min(nowH, span) / span * 100, xPlan = planH == null ? null : Math.min(planH, span) / span * 100;
+  const close = xPlan != null && Math.abs(xPlan - xNow) < 22;
+  const marks = `<div class="mark ${close ? 'l' : ''}" style="left:${xNow.toFixed(2)}%">now</div>` +
+    (xPlan != null && g.planMinutes > 0.5 ? `<div class="mark plan ${close ? 'r' : xPlan > 88 ? 'l' : ''}" style="left:${xPlan.toFixed(2)}%">plan done${planH > span ? ' ›' : ''}</div>` : '');
+  const tierLine = `<b>${esc(p.tier || '—')}</b> ${mult(p.tierMult)}` + (p.tierLeft > 0 ? ` · ${dur(p.tierLeft)} left, then ${mult(p.nextTierMult)}` : '');
+  const solo = p.crew > 1 && p.soloTotal > p.total
+    ? note('info', 'i-info', `Crowned with one player online: ${sc(p.soloTotal)}`, `The clock counts the players connected when the capstone goes on. Alone it would be ${p.soloTier} (${mult(p.soloTierMult)}).`) : '';
+  el.innerHTML = `
+    <div class="scorehead">${grade(p.grade, 'lg')}<div><div class="big num">${num(p.total)}</div><div class="rk">${esc(p.rank || '')}</div></div></div>
+    <div class="ladder">${ladder}</div>
+    <div class="meter"><i style="width:${pct}%"></i></div>
+    <div class="cap"><span>${next ? `${num(next.at - p.total)} to grade ${esc(next.grade)} · ${esc(next.title)}` : 'Top rank reached: everything from here is score.'}</span><span class="num">${next ? fix(pct, 0) + '%' : ''}</span></div>
+    <div class="subh">Time bonus<em>${tierLine}</em></div>
+    <div class="tiers">${marks}<div class="bar" role="img" aria-label="Time tiers: ${esc(tiers.map(t => t.title + ' ' + mult(t.mult)).join(', '))}">${bar}</div><div class="lab">${labs}</div></div>
+    <div class="cap" style="margin-top:10px"><span>${dur(p.activeSeconds).replace(/ \d+ s$/, '')} played${p.activeExact ? '' : ' (estimate)'} · ${p.crew} online${p.crew !== 4 ? ` · clock runs ×${fix(Math.sqrt(p.crew / 4), 2)}` : ''}</span><span></span></div>
+    ${solo ? `<div class="notes" style="margin-top:10px">${solo}</div>` : ''}`;
+}
+
+// ---------------------------------------------------------------- do next
+const ACT_ICON = { alert: 'i-warn', fix: 'i-warn', unlock: 'i-unlock', build: 'i-build', swap: 'i-swap', carve: 'i-carve', crown: 'i-crown', buy: 'i-coin', step: 'i-tip' };
+function renderNext(el, s) {
+  const list = (s.guide && s.guide.next) || [];
+  $('#nextNote').textContent = list.length ? 'in this order' : '';
+  el.innerHTML = list.length ? `<ol class="acts">${list.map(a => {
+    const pg = a.need > 1 ? `<div class="pg"><div class="meter"><i style="width:${Math.min(100, a.have / a.need * 100)}%"></i></div><span class="num">${num(a.have)} / ${num(a.need)}</span></div>` : '';
+    const tag = a.tag ? `<span class="tag ${/^[+x×]/.test(a.tag) ? 'gain' : ''}">${tx(a.tag)}</span>` : '';
+    return `<li class="act"><div class="ic">${icon(ACT_ICON[a.kind] || 'i-tip', 'tone-' + (a.tone || 'info'))}</div>
+      <div class="t">${tx(a.title)}</div><div>${tag}</div><div class="dt">${tx(a.detail || '')}</div>${pg}</li>`;
+  }).join('')}</ol>` : WAIT('Nothing to do right now.');
+}
+
+// ---------------------------------------------------------------- the strategy: five levers
+function renderPillars(el, s) {
+  const list = (s.guide && s.guide.pillars) || [];
+  el.innerHTML = list.map((q, i) => `<div class="pil ${esc(q.state || '')}"><div class="n">${q.state === 'done' ? icon('i-check') : q.state === 'lost' ? icon('i-x') : i + 1}</div>
+    <div class="t">${tx(q.title)}</div><div>${q.tag ? `<span class="tag">${tx(q.tag)}</span>` : ''}</div><div class="x">${tx(q.text)}</div></div>`).join('') || WAIT('The strategy appears once a pyramid is loaded.');
+}
+
+// ---------------------------------------------------------------- roadmap: phases with steps that tick themselves off
+const PH_STATE = { done: 'Done', now: 'Now', open: 'Open steps', later: 'Later' };
+const STEP_ICON = { done: 'i-check', locked: 'i-lock', lost: 'i-x' };
+function renderPhases(el, s) {
+  const phases = (s.guide && s.guide.phases) || [];
+  if (!phases.length) { $('#roadNote').textContent = ''; el.innerHTML = WAIT('The roadmap appears once a pyramid is loaded.'); return; }
+  const auto = (phases.find(q => q.state === 'now') || phases.find(q => q.state === 'open') || phases[phases.length - 1]).id;
+  const sel = phases.some(q => q.id === ui.phase) ? ui.phase : auto;
+  const done = phases.reduce((n, q) => n + q.done, 0), total = phases.reduce((n, q) => n + q.total, 0);
+  $('#roadNote').textContent = `${done} of ${total} steps done · ticked off from the game data`;
+  const chips = phases.map(q => `<button class="ph ${esc(q.state)} ${q.id === sel ? 'sel' : ''}" data-ph="${esc(q.id)}" aria-pressed="${q.id === sel}">
+      <span class="ps">${q.state === 'done' ? icon('i-check') : ''}${PH_STATE[q.state] || ''}</span>
+      <span class="t">${tx(q.title)}</span><span class="r">${tx(q.range)}</span>
+      <span class="meter"><i style="width:${q.total ? q.done / q.total * 100 : 0}%"></i></span><span class="r num">${q.done} of ${q.total} steps</span></button>`).join('');
+  const ph = phases.find(q => q.id === sel);
+  const steps = (ph.steps || []).map(st => {
+    const m = [];
+    if (st.need > 1) m.push(`<b class="num">${num(st.have)} / ${num(st.need)}</b>`);
+    else if (st.state === 'done') m.push('<b>done</b>');
+    if (st.state === 'locked' && st.at > 0) m.push(`at ${num(st.at)} bricks`);
+    else if (st.state !== 'done' && st.price > 0) m.push(`${num(st.price)} coins`);
+    if (st.tag) m.push(tx(st.tag));
+    return `<li class="step ${esc(st.state)}"><div class="ck" role="img" aria-label="${esc(st.state)}">${STEP_ICON[st.state] ? icon(STEP_ICON[st.state]) : ''}</div>
+      <div class="t">${tx(titleCase(st.title))}</div><div class="m">${m.join(' ')}</div><div class="w">${tx(st.why || '')}</div></li>`;
+  }).join('');
+  el.innerHTML = `<div class="phs">${chips}</div><div class="phgoal">${tx(ph.goal || '')}</div><ul class="steps">${steps}</ul>`;
+  el.onclick = e => { const b = e.target.closest('.ph'); if (b) { ui.phase = b.dataset.ph === auto ? null : b.dataset.ph; render(); } };
+}
+
+// ---------------------------------------------------------------- pyramid shell: what every layer is made of
+function mixOf(a) { return [3, 2, 1, 0].map(k => [KIND[k], a[k + 1] || 0, KCOL[k]]).filter(q => q[1] > 0); }
+function renderShell(el, s) {
+  const p = pv(s);
+  document.querySelectorAll('#shellModes .chip').forEach(b => b.classList.toggle('on', b.dataset.m === ui.shell));
+  if (!p) { $('#shellNote').textContent = ''; el.innerHTML = WAIT(READING); return; }
+  const L = p.shell || [], maxSide = Math.max(1, ...L.map(l => l.half * 2 + 1));
+  const inside = ui.shell === 'inside', key = inside ? 'inner' : 'ring';
+  $('#shellNote').textContent = ui.shell === 'table' ? 'per layer' : inside ? 'inside of each layer' : 'edge of each layer';
+  if (ui.shell === 'table') {
+    const cells = a => [4, 3, 2, 1, 0].map(i => `<td class="r num">${a[i] ? num(a[i]) : '<span class="faint">·</span>'}</td>`).join('');
+    el.innerHTML = `<div class="tbl-wrap" style="max-height:340px"><table>
+      <thead><tr><th>Layer</th><th class="r" colspan="5">Edge: gold · glazed · polished · plain · empty</th><th class="r">Friezes</th><th class="r" colspan="5">Inside: gold · glazed · polished · plain · empty</th><th class="r">Carved</th></tr></thead>
+      <tbody>${[...L].reverse().map(l => `<tr><td class="num">${l.index + 1}${l.index === p.currentLayer ? ' ◂' : ''}</td>${cells(l.ring)}<td class="r num">${num(l.ringFrieze)}</td>${cells(l.inner)}<td class="r num">${num(l.innerCarved)}</td></tr>`).join('')}</tbody></table></div>`;
+    return;
+  }
+  const rows = [...L].reverse().map(l => {
+    const a = l[key], cells = inside ? l.innerCells : l.ringCells, side = l.half * 2 + 1, parts = mixOf(a), empty = a[0] || 0;
+    const segs = parts.map(([, v, c]) => `<i style="flex:${v};background:${c}"></i>`).join('') + (empty > 0 || !cells ? `<i class="e" style="flex:${Math.max(empty, 1)}"></i>` : '');
+    const what = cells ? [...parts.map(([n, v]) => `${num(v)} ${n}`), empty ? `${num(empty)} empty` : ''].filter(Boolean).join(' · ') : 'no inside cells on this layer';
+    const more = inside ? (l.innerCarved ? ` · ${num(l.innerCarved)} carved` : '') : (cells > 1 ? ` · ${num(l.ringFrieze)} with a frieze` : '');
+    return `<div class="lay ${l.index === p.currentLayer ? 'cur' : ''}" style="width:${Math.max(3, side / maxSide * 100).toFixed(1)}%" ${tipAttr(`Layer ${l.index + 1}${l.index === p.currentLayer ? ' (in work)' : ''} · ${inside ? 'inside' : 'edge'}, ${num(cells)} bricks`, what + more)}>${segs}</div>`;
+  }).join('');
+  const sum = [0, 0, 0, 0, 0]; L.forEach(l => l[key].forEach((v, i) => sum[i] += v));
+  const legend = [3, 2, 1, 0].map(k => `<span><i style="background:${KCOL[k]}"></i>${KIND[k]} <b class="num">${num(sum[k + 1])}</b></span>`).join('') + `<span><i class="e"></i>empty <b class="num">${num(sum[0])}</b></span>`;
+  const friezes = L.reduce((n, l) => n + l.ringFrieze, 0);
+  const line = inside
+    ? `Inside bricks are ${fix(100 - p.outside / Math.max(1, s.totalCells) * 100, 0)}% of the pyramid: gild or carve as many as the clock allows. They cannot be changed once covered.`
+    : `<b>Golden Skin</b> ${num(p.outsideGold)} / ${num(p.outside)} · <b>friezes</b> ${num(friezes)} · <b>plain outside</b> ${num(p.outsidePlain)}${p.outsidePlain ? ' (breaks Mirror Finish)' : ''}`;
+  el.innerHTML = `<div class="shell" role="img" aria-label="${inside ? 'Inside' : 'Edge'} bricks of each layer by kind, top layer first">${rows}</div>
+    <div class="legend" style="margin-top:12px">${legend}</div><div class="shellsum">${line}</div>`;
+}
+
+// ---------------------------------------------------------------- plans compared
+function renderPlans(el, s) {
+  const p = pv(s);
+  if (!p) { $('#plansNote').textContent = ''; el.innerHTML = `<tbody><tr><td class="faint" style="padding:18px">${esc(READING)}</td></tr></tbody>`; return; }
+  const list = [...p.scenarios].sort((a, b) => a.minutes - b.minutes || a.total - b.total);
+  const max = Math.max(1, ...list.map(x => x.total));
+  $('#plansNote').textContent = `${list.length} ways to finish this pyramid, shortest first, each scored with the game's own rules`;
+  const head = `<thead><tr><th>Plan</th><th class="r">Prestige</th><th>Grade</th><th class="r">Work left</th><th>Crowned in</th><th class="r">Bricks</th><th class="r">Swaps</th><th class="r">Carvings</th><th class="r">Per hour</th></tr></thead>`;
+  const body = list.map(x => {
+    const hours = x.minutes / 60, gain = x.total - p.total, bricks = x.need.reduce((a, b) => a + b, 0);
+    const kinds = [3, 2, 1, 0].filter(k => x.need[k] > 0);
+    const mix = kinds.map(k => `${num(x.need[k])} ${KIND[k]}`).join(' · ');
+    const seg = kinds.length ? `<div class="seg mini">${kinds.map(k => `<i style="flex:${x.need[k]};background:${KCOL[k]}"></i>`).join('')}</div>` : '';
+    return `<tr class="${x.best ? 'best' : ''}">
+      <td><div class="pt">${tx(x.title)}${x.best ? '<span class="badge pick">picked</span>' : ''}${x.current ? '<span class="badge">as now</span>' : ''}</div>
+        <div class="d">${tx(x.blurb)}</div>
+        ${x.blocker ? `<div class="d need">${icon('i-warn', 'tone-warn')}<span>${tx(x.blocker)}</span></div>` : ''}${x.waits ? `<div class="d need">${icon('i-info', 'tone-info')}<span>${tx(x.waits)}</span></div>` : ''}</td>
+      <td class="r num" ${tipAttr(num(x.total) + ' prestige', x.rank || '')}><b>${sc(x.total)}</b><div class="bar"><i style="width:${(x.total / max * 100).toFixed(1)}%"></i></div></td>
+      <td>${grade(x.grade)}</td>
+      <td class="r num">${x.roughTime ? '≈ ' : ''}${durH(x.minutes)}</td>
+      <td><span class="num">${mult(x.tierMult)}</span><div class="d">${esc(x.tier || '')}</div></td>
+      <td class="r num" ${tipAttr(num(bricks) + ' bricks to make', mix || 'none')}>${num(bricks)}${seg}</td>
+      <td class="r num">${x.chisel ? num(x.chisel) : '—'}</td>
+      <td class="r num">${x.carve ? num(x.carve) : '—'}</td>
+      <td class="r num">${hours > 0.05 && gain > 0 ? '+' + sc(gain / hours) : '—'}</td></tr>`;
+  }).join('');
+  el.innerHTML = head + `<tbody>${body}</tbody>`;
+}
+
+// ---------------------------------------------------------------- score sheet: what counts now, what is still open
+function renderSheet(el, s) {
+  const p = pv(s);
+  if (!p) { el.innerHTML = WAIT(READING); return; }
+  const lines = (p.lines || []).map(l => {
+    const right = l.points > 0 ? num(l.points) : l.mult && Math.abs(l.mult - 1) > 1e-6 ? mult(l.mult) : '—';
+    return `<div class="ln"><div class="t">${tx(l.title)}</div><div class="p num">${right}</div><div class="w">${tx(l.note)}</div></div>`;
+  }).join('') || '<div class="faint">No bricks on the pyramid yet.</div>';
+  const open = (p.objectives || []).filter(o => o.state !== 'done' && o.gain > 0).sort((a, b) => b.gain - a.gain);
+  const rows = open.map(o => `<div class="ln" ${tipAttr(titleCase(o.title), o.why || '')}><div class="t">${tx(titleCase(o.title))}${o.mult && Math.abs(o.mult - 1) > 1e-6 ? ` <span class="tag">${mult(o.mult)}</span>` : ''}</div>
+      <div class="p num">+${sc(o.gain)}<small>${o.minutes > 0 ? durH(o.minutes) + ' of work' : ''}</small></div><div class="w">${tx(o.why || '')}</div></div>`).join('');
+  el.innerHTML = lines + `<div class="total"><span>${num(p.points)} points ${mult(p.mult)}</span><span class="num">${num(p.total)}</span></div>` +
+    (rows ? `<div class="subh">Still on the table<em>worth, if you did only that</em></div>${rows}` : '');
+}
+
+// ---------------------------------------------------------------- tiles with sparklines
+function spark(key, label, unit) {
+  const pts = hist.filter(h => h[key] != null);
+  if (pts.length < 3) return `<div class="spark"><div class="empty">trend builds over the next minutes</div></div>`;
+  const W = 300, H = 40, max = Math.max(...pts.map(p => p[key]), 0.0001);
+  const t0 = pts[0].t, t1 = pts[pts.length - 1].t, span = Math.max(1, t1 - t0);
+  const xy = pts.map(p => [(p.t - t0) / span * W, H - 3 - (p[key] / max) * (H - 8)]);
+  const line = xy.map(q => q.map(v => v.toFixed(1)).join(',')).join(' ');
+  const [ex, ey] = xy[xy.length - 1];
+  const hits = pts.map((p, i) => {
+    const x0 = i ? (xy[i - 1][0] + xy[i][0]) / 2 : 0, x1 = i < xy.length - 1 ? (xy[i][0] + xy[i + 1][0]) / 2 : W;
+    const ago = Math.round((t1 - p.t) / 1000);
+    return `<rect x="${x0.toFixed(1)}" y="0" width="${(x1 - x0).toFixed(1)}" height="${H}" fill="transparent" data-x="${xy[i][0].toFixed(1)}" ${tipAttr(fix(p[key], 1) + ' ' + unit, label + (ago ? ' · ' + dur(ago) + ' ago' : ' · now'))} tabindex="-1"/>`;
+  }).join('');
+  return `<div class="spark"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="${esc(label)} over the last ${dur(span / 1000)}">
+    <line x1="0" x2="${W}" y1="${H - 3}" y2="${H - 3}" stroke="var(--hair)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+    <polygon points="0,${H - 3} ${line} ${ex.toFixed(1)},${H - 3}" fill="var(--gold-wash)"/>
+    <polyline points="${line}" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    <line class="xh" x1="0" x2="0" y1="0" y2="${H}" stroke="var(--text-3)" stroke-width="1" vector-effect="non-scaling-stroke" visibility="hidden"/>
+    ${hits}
+  </svg><i style="position:absolute;right:${(100 - ex / W * 100).toFixed(2)}%;top:${8 + ey}px;width:9px;height:9px;margin:-4.5px -4.5px 0 0;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--card)"></i></div>`;
+}
+document.addEventListener('pointermove', e => {
+  document.querySelectorAll('.spark .xh').forEach(l => l.setAttribute('visibility', 'hidden'));
+  const r = e.target.closest?.('.spark rect[data-x]');
+  if (r) { const l = r.parentNode.querySelector('.xh'); l.setAttribute('x1', r.dataset.x); l.setAttribute('x2', r.dataset.x); l.setAttribute('visibility', 'visible'); }
+});
+function renderTiles(el, s) {
+  const pl = s.plan || {}, p = pv(s), pct = s.totalCells ? s.placed / s.totalCells * 100 : 0;
+  const cur = s.layers[s.currentLayer] || { cells: 1, filled: 0 };
+  el.innerHTML = `
+    <div class="tile"><div class="k">Pyramid<em>layer ${s.currentLayer + 1} of ${s.layerCount}</em></div>
+      <div class="v">${fix(pct, 1)}<small>%</small></div>
+      <div class="d">${num(s.placed)} of ${num(s.totalCells)} bricks · layer ${num(cur.filled)}/${num(cur.cells)}</div>
+      <div class="meter"><i style="width:${pct}%"></i></div></div>
+    <div class="tile"><div class="k">Capstone at this pace<em>${pl.etaLayer >= 0 ? 'layer done in ' + dur(pl.etaLayer) : ''}</em></div>
+      <div class="v">${pl.eta >= 0 ? dur(pl.eta) : '—'}</div>
+      <div class="d">${p ? `${esc(p.tier || '')} ${mult(p.tierMult)}${p.tierLeft > 0 ? ' · ' + dur(p.tierLeft) + ' left in the tier' : ''}` : 'time bonus: reading the pyramid'}</div>
+      <div class="meter"><i style="width:${p && p.tierLeft > 0 ? Math.min(100, p.activeSeconds / (p.activeSeconds + p.tierLeft) * 100) : 100}%"></i></div></div>
+    <div class="tile"><div class="k">Bricks per minute<em>last 90 s</em></div>
+      <div class="v">${fix(s.bricksPerSec * 60, 1)}</div>
+      <div class="d">${s.bricksPerSec > 0 ? '1 brick every ' + fix(1 / s.bricksPerSec, 1) + ' s' : 'place a few bricks to measure'}</div>
+      ${spark('bpm', 'Bricks per minute', 'bricks/min')}</div>
+    <div class="tile"><div class="k">Coins<em>${fix(s.coinsPerSec * 60, 0)} / min income</em></div>
+      <div class="v">${num(s.coins)}</div>
+      <div class="d">${num(pl.remainingValue)} still in the pyramid as mud bricks</div>
+      ${spark('cpm', 'Coin income', 'coins/min')}</div>`;
+}
+
+// ---------------------------------------------------------------- shopping list
+function affordHtml(r, coins) {
+  const pct = r.price > 0 ? Math.min(100, coins / r.price * 100) : 100;
+  const ok = r.affordIn === 0;
+  const when = ok ? '<span class="ok-t">Affordable now</span>' : r.affordIn > 0 ? `in ${dur(r.affordIn)}` : 'needs income';
+  return { pct, ok, when };
+}
+function renderBuy(el, s) {
+  const pl = s.plan || {}, list = pl.buy || [];
+  $('#buyNote').textContent = list.length ? 'ranked for ' + (pl.goalTitle || 'your goal').toLowerCase() : '';
+  el.innerHTML = list.map((r, i) => {
+    const a = affordHtml(r, s.coins);
+    return `<div class="row" ${tipAttr(r.name, r.desc || r.reason)}>
+      <div class="rank">${i + 1}</div>
+      <div class="nm">${esc(r.name)} <span class="tag" style="margin-left:6px">${esc(r.kind)}</span></div>
+      <div class="pr num">${num(r.price)} <small>¢</small></div>
+      <div class="sub"><div class="why">${esc(r.reason)}</div>
+        <div><div class="meter ${a.ok ? 'ok' : ''}"><i style="width:${a.pct}%"></i></div><div class="when">${a.when}</div></div></div>
+    </div>`;
+  }).join('') || '<div class="faint">Nothing to buy right now.</div>';
+}
+
+// ---------------------------------------------------------------- production flow
+const NECK_STAGE = { 'Clay': 'Clay', 'Drying': 'Dry', 'No molds': 'Dry', 'Collecting': 'Collect', 'Refined bricks piling up': 'Collect', 'Refiner idle': 'Refine' };
+function renderFlow(el, s) {
+  const m = s.molds, hot = NECK_STAGE[s.plan.bottleneck];
+  $('#flowNote').textContent = `${m.total} molds · ${m.cavities} cavities`;
+  const stages = [
+    ['Clay', 'Clay', s.roles.Clay || 0, 'machines'],
+    ['Dry', 'Molds', m.total, 'molds'],
+    ['Collect', 'Collect', s.roles.Collect || 0, 'machines'],
+    ['Refine', 'Refine', s.refiners.length, 'refiners'],
+    ['Place', 'Pyramid', fix(s.bricksPerSec * 60, 1), 'bricks/min'],
+  ];
+  const flow = stages.map(([k, label, n, unit]) => `
+    <div class="stage ${hot === k ? 'hot' : ''}" ${tipAttr(label + (hot === k ? ' · bottleneck' : ''), n + ' ' + unit)}>
+      ${hot === k ? '<span class="flag">BOTTLENECK</span>' : ''}
+      ${icon(ICON[k])}<div class="n">${n}</div><div class="l">${label}</div></div>`).join('');
+  const parts = [['Filling', m.filling, 'var(--c1)', 'waiting for clay'], ['Drying', m.drying, 'var(--c2)', 'drying'], ['Ready', m.ready, 'var(--c3)', 'dry bricks to collect']];
+  const total = Math.max(1, m.total);
+  const seg = m.total ? parts.filter(q => q[1] > 0).map(([n, v, c, d]) =>
+    `<i style="flex:${v};background:${c}" ${tipAttr(v + ' ' + n.toLowerCase(), Math.round(v / total * 100) + '% of molds · ' + d)}></i>`).join('') : '<i style="flex:1;background:var(--well)"></i>';
+  const legend = parts.map(([n, v, c]) => `<span><i style="background:${c}"></i>${n} <b>${v}</b></span>`).join('');
+  const refs = s.refiners.map(r => {
+    const full = r.outCap > 0 && r.outCount >= r.outCap;
+    return `<div class="ref"><div><b style="font-weight:600">${esc(r.name)}</b> <span class="faint">· ${r.working ? 'working' : 'idle'}</span><br>
+      <span class="faint">${esc(r.input)} → ${esc(r.output)} · ${r.secondsPerBrick < 100 ? fix(r.secondsPerBrick, 1) + ' s/brick' : 'by hand'}</span></div>
+      <div ${tipAttr(r.name + ' input', r.inCount + ' of ' + r.inCap + ' ' + r.input.toLowerCase() + ' bricks')}><span class="faint num">in ${r.inCount}/${r.inCap}</span><div class="meter"><i style="width:${r.inCap ? r.inCount / r.inCap * 100 : 0}%"></i></div></div>
+      <div ${tipAttr(r.name + ' output', r.outCount + ' of ' + r.outCap + ' ' + r.output.toLowerCase() + ' bricks' + (full ? ' · full' : ''))}><span class="faint num">out ${r.outCount}/${r.outCap}${full ? ' · full' : ''}</span><div class="meter out ${full ? 'full' : ''}"><i style="width:${r.outCap ? r.outCount / r.outCap * 100 : 0}%"></i></div></div></div>`;
+  }).join('');
+  el.innerHTML = `<div class="flow">${flow}</div>
+    <div class="seg" role="img" aria-label="Molds: ${m.filling} filling, ${m.drying} drying, ${m.ready} ready">${seg}</div>
+    <div class="legend">${legend}</div>
+    ${refs ? `<div class="refs">${refs}</div>` : ''}`;
+}
+
+// ---------------------------------------------------------------- roadmap
+function renderRoad(el, s) {
+  const ups = s.plan.upcoming || [];
+  if (!ups.length) { el.innerHTML = '<div class="faint">Everything is unlocked.</div>'; return; }
+  const from = s.placed, to = Math.max(...ups.map(u => u.at), from + 1);
+  const ticks = ups.map(u => {
+    const x = (u.at - from) / (to - from) * 100;
+    return `<span class="tick ${u.name.startsWith('Layer ') ? 'layer' : ''}" style="left:${x.toFixed(2)}%" ${tipAttr(u.name, u.what + ' · at ' + num(u.at) + ' bricks' + (u.inSeconds >= 0 ? ' · in ' + dur(u.inSeconds) : ''))}></span>`;
+  }).join('');
+  const soon = ups[0].at;
+  const list = ups.map(u => `
+    <li class="${u.name.startsWith('Layer ') ? 'layer' : ''} ${u.at === soon ? 'soon' : ''}">
+      <div class="nm">${esc(u.name)}</div><div class="w">${esc(u.what)}</div>
+      <div class="at"><b class="num">${u.inSeconds >= 0 ? 'in ' + dur(u.inSeconds) : num(u.at - s.placed) + ' to go'}</b>${num(u.at)} bricks</div></li>`).join('');
+  el.innerHTML = `<div class="road"><div class="track"></div><span class="now">now · ${num(from)}</span>${ticks}<span class="end">${num(to)}</span></div><ul class="tl">${list}</ul>`;
+}
+
+// ---------------------------------------------------------------- team upgrades
+function renderTeam(el, s) {
+  el.innerHTML = s.teamUps.map(t => {
+    const pips = Array.from({ length: t.max }, (_, i) => `<i class="${i < t.level ? 'f' : ''}"></i>`).join('');
+    const right = t.level >= t.max ? '<span class="ok-t">max</span>'
+      : t.gate > s.placed ? `<span class="faint">at ${num(t.gate)} bricks</span>`
+      : `<b class="num">${num(t.price)}</b> <span class="faint">¢</span>${s.coins >= t.price ? ' <span class="ok-t">·  now</span>' : ''}`;
+    return `<div class="tu"><div class="nm">${esc(t.name)}<span class="pips" aria-label="level ${t.level} of ${t.max}">${pips}</span></div><div>${right}</div>
+      <div class="d">${esc(t.desc || '')}</div></div>`;
+  }).join('') || '<div class="faint">No team upgrades found.</div>';
+}
+
+// ---------------------------------------------------------------- standing rules + you
+function renderRules(el, s) {
+  const rules = (s.guide && s.guide.rules) || [];
+  el.innerHTML = `<ul class="tips">${rules.map(t => `<li>${icon('i-tip')}<span>${tx(t)}</span></li>`).join('')}</ul>
+    <div class="me"><div><b>${s.speedLv}</b><span>speed</span></div><div><b>${s.strengthLv}</b><span>strength</span></div>
+      <div><b>${s.shabti}</b><span>shabti</span></div><div><b>${dur(s.session).replace(/ \d+ s$/, '')}</b><span>session</span></div></div>`;
+}
+
+// ---------------------------------------------------------------- what the simulation uses
+function renderInputs(el, s) {
+  const p = pv(s);
+  if (!p) { el.innerHTML = WAIT(READING); return; }
+  const r = p.ratePerMin || [];
+  const rate = k => r[k] > 0.01 ? `${fix(r[k], r[k] < 10 ? 1 : 0)} / min`
+    : p.unlockAt && p.unlockAt[k] > s.placed ? `from ${num(p.unlockAt[k])} bricks` : p.canMake && p.canMake[k] ? 'usual pace' : 'not built yet';
+  const rows = [
+    ['Players online', p.crew, `the bonus clock runs ×${fix(Math.sqrt(p.crew / 4), 2)} of play time`],
+    ['Play time', dur(p.activeSeconds).replace(/ \d+ s$/, ''), p.activeExact ? 'exact, from the game' : 'estimate until the Architect’s Table answers'],
+    ['Laid by hand or trolley', fix((p.handShare || 0) * 100, 1) + '%', (p.sourcesExact ? 'exact' : 'estimate') + (p.handRoom > 0 ? ` · machines may lay ${num(p.handRoom)} more` : '')],
+    ...KIND.map((n, k) => [n[0].toUpperCase() + n.slice(1) + ' bricks', rate(k), k === 0 ? 'your own pace, measured as you place them' : '']),
+    ['Carvings', `${fix(p.carvePerMin || 0, 1)} / min`, p.canCarve ? 'benches and presses' : 'assumed: nothing carves yet'],
+    ['Chisel', `${fix(p.chiselSeconds || 0, 0)} s a brick`, `${num(p.holes || 0)} of 64 holes open`],
+    ['Last run', `${Math.round(p.ms || 0)} ms`, `${p.scenarios.length} plans over ${num(s.totalCells)} cells`],
+  ];
+  el.innerHTML = `<dl class="kv">${rows.map(([k, v, d]) => `<div><dt>${esc(k)}${d ? `<small>${esc(d)}</small>` : ''}</dt><dd class="num">${esc(v)}</dd></div>`).join('')}</dl>`;
+}
+
+// ---------------------------------------------------------------- catalog
+const STATUS = {
+  None: ['Buyable', 'var(--good)'], Bricks: ['Locked', 'var(--text-3)'], LevelBricks: ['Next level locked', 'var(--text-3)'],
+  Permits: ['At cap', 'var(--serious)'], NeedsItem: ['Needs item', 'var(--text-3)'],
+};
+function buildFilters() {
+  const f = $('#catFilters');
+  f.innerHTML = `<input class="search" id="catQ" type="search" placeholder="Search blueprints…" aria-label="Search blueprints">
+    <span class="sep"></span><span id="catRoles"></span><span class="sep"></span>
+    ${['Buyable', 'Locked', 'All'].map(x => `<button class="chip" data-status="${x}">${x}</button>`).join(' ')}`;
+  $('#catQ').value = ui.q;
+  $('#catQ').addEventListener('input', e => { ui.q = e.target.value; render(); });
+  f.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    if (b.dataset.status) ui.status = b.dataset.status;
+    if (b.dataset.role) ui.role = b.dataset.role;
+    render();
+  });
+}
+const COLS = [
+  ['name', 'Blueprint', ''], ['role', 'Role', ''], ['where', 'Where', ''], ['price', 'Price', 'r'],
+  ['owned', 'Owned', 'r'], ['status', 'Status', ''],
+];
+function renderCatalog(el, s) {
+  const roles = ['All', ...[...new Set(s.items.map(i => i.role))].sort()];
+  $('#catRoles').innerHTML = roles.map(r => `<button class="chip ${ui.role === r ? 'on' : ''}" data-role="${esc(r)}">${esc(r)}</button>`).join(' ');
+  document.querySelectorAll('#catFilters [data-status]').forEach(b => b.classList.toggle('on', b.dataset.status === ui.status));
+  const q = ui.q.trim().toLowerCase();
+  let rows = s.items.filter(i =>
+    (ui.role === 'All' || i.role === ui.role) &&
+    (ui.status === 'All' || (ui.status === 'Buyable' ? i.lockState === 'None' : i.lockState !== 'None')) &&
+    (!q || (i.name + ' ' + (i.desc || '')).toLowerCase().includes(q)));
+  const val = (i, k) => k === 'owned' ? (i.upgrade ? i.level : i.count) : k === 'status' ? (i.lockState === 'None' ? 0 : i.needBricks || 1e12) : i[k];
+  rows.sort((a, b) => { const x = val(a, ui.sort), y = val(b, ui.sort); return (typeof x === 'string' ? x.localeCompare(y) : x - y) * ui.dir; });
+  $('#catNote').textContent = `${rows.length} of ${s.items.length}`;
+  const head = `<thead><tr>${COLS.map(([k, label, c]) => `<th class="${c}" data-sort="${k}" aria-sort="${ui.sort === k ? (ui.dir > 0 ? 'ascending' : 'descending') : 'none'}">${label}${ui.sort === k ? `<span class="arr">${ui.dir > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('')}</tr></thead>`;
+  const body = rows.map(i => {
+    const [stTxt, stCol] = STATUS[i.lockState] || [i.lockState, 'var(--text-3)'];
+    const stDetail = i.lockState === 'Bricks' || i.lockState === 'LevelBricks' ? ` · ${num(i.needBricks)} bricks (${num(i.needBricks - s.placed)} to go)` : '';
+    const owned = i.upgrade ? `lvl ${i.level}/${i.maxLevel}` : `${i.count}${i.cap >= 0 ? ' / ' + i.cap : ''}`;
+    const afford = i.lockState === 'None' && i.price >= 0 && s.coins >= i.price;
+    return `<tr><td><div style="font-weight:600">${esc(i.name)}</div><div class="d">${esc(i.desc || '')}</div></td>
+      <td>${esc(i.role)}</td><td class="faint">${i.upgrade ? 'Stall (you)' : esc(i.where)}</td>
+      <td class="r num">${i.price >= 0 ? num(i.price) : '—'}${afford ? '<div class="ok-t" style="font-size:11px">affordable</div>' : ''}</td>
+      <td class="r num">${owned}</td>
+      <td><span class="st"><i style="background:${stCol}"></i>${stTxt}</span><div class="d">${stDetail.slice(3)}</div></td></tr>`;
+  }).join('') || `<tr><td colspan="${COLS.length}" class="faint" style="padding:18px">No blueprints match.</td></tr>`;
+  el.innerHTML = head + `<tbody>${body}</tbody>`;
+  el.querySelectorAll('th').forEach(th => th.addEventListener('click', () => {
+    const k = th.dataset.sort; ui.dir = ui.sort === k ? -ui.dir : 1; ui.sort = k; render();
+  }));
+}
+
+poll();
+</script>
+</body>
+</html>

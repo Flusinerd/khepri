@@ -1,0 +1,12 @@
+# build output
+bin/
+obj/
+.vs/
+*.user
+
+# python
+__pycache__/
+*.pyc
+
+# harness output written while testing
+tools/harness/out*.json

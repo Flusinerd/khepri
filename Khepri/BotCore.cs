@@ -1,0 +1,240 @@
+using System;
+using System.Collections.Generic;
+using Pyramid.Player;
+using Pyramid.Training;
+using Pyramid.UI;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Khepri
+{
+    /// <summary>
+    /// Drives the local player's mini-games. Everything here goes through the owning client's
+    /// own code paths (mode test hooks, UseStation, OnUseTap), so it works the same as host or client;
+    /// the server keeps enforcing its usual XP / rate budgets.
+    /// </summary>
+    public sealed class BotCore : MonoBehaviour
+    {
+        public BotSettings S = new BotSettings();
+        public Action<string> Log = _ => { };
+        public string Version = "dev";
+
+        private RunBot _run;
+        private WeightsBot _weights;
+        private SiftBot _sift;
+        private ScrubBot _scrub;
+        private PourBot _pour;
+        private ScribeBot _scribe;
+        private ChiselBot _chisel;
+        private HeatBot _heat;
+        private ReEnterBot _reEnter;
+
+        private readonly List<Line> _lines = new List<Line>();
+        private readonly KhepriUi _ui = new KhepriUi();
+
+        // UI mode: frees the mouse (through the game's own CursorController, like its menus do)
+        private bool _uiMode;
+        private CursorController _cursor;
+        private float _nextPersist;
+
+        // Planner dashboard
+        private DashboardServer _dash;
+        private readonly GameData _data = new GameData();
+        private readonly PrestigeFeed _feed = new PrestigeFeed();
+        private float _nextSnapshot;
+
+        private void Start()
+        {
+            _run = new RunBot(S, Log);
+            _weights = new WeightsBot(S, Log);
+            _sift = new SiftBot(S);
+            _scrub = new ScrubBot(S, Log);
+            _pour = new PourBot(S);
+            _scribe = new ScribeBot(S, Log);
+            _chisel = new ChiselBot(S);
+            _heat = new HeatBot(S, Log);
+            _reEnter = new ReEnterBot(S, Log);
+            _ui.Rect = new Rect(S.WindowX, S.WindowY, 384f, 100f);
+
+            if (S.Planner)
+            {
+                _dash = new DashboardServer(S.PlannerPort, Log);
+                if (!string.IsNullOrEmpty(S.DataDir)) _feed.RatesPath = System.IO.Path.Combine(S.DataDir, "Khepri.rates.txt");
+                if (_dash.Start()) S.PlannerUrl = _dash.Url;
+                else { _dash.Dispose(); _dash = null; }
+            }
+        }
+
+        private void Update()
+        {
+            HandleKeys();
+            _lines.Clear();
+
+            PlayerActions actor = LocalActor();
+            if (actor == null)
+            {
+                _run.Release();
+                if (_uiMode) SetUiMode(false);
+                _lines.Add(Line.Info("Waiting", "your player hasn't spawned yet"));
+            }
+            else
+            {
+                IPlayerMode mode = actor.Mode;
+                bool m = S.Master;
+                Add(_run.Tick(mode, m && S.Running));
+                Add(_weights.Tick(mode, m && S.Weights));
+                Add(_sift.Tick(mode, m && S.Sift));
+                Add(_scrub.Tick(actor, mode, m && S.Scrub));
+                Add(_pour.Tick(m && S.Pour));
+                Add(_scribe.Tick(mode, m && S.Scribe));
+                Add(_chisel.Tick(actor, mode, m && S.Chisel));
+                Add(_reEnter.Tick(actor, mode, m && S.ReEnter));
+                Add(_heat.Tick(actor, mode, m && S.Heat));
+                if (_lines.Count <= 1) _lines.Insert(0, Line.Info("Idle", "walk up to a station and press E - Khepri takes over"));
+            }
+
+            if (_dash != null) TickPlanner();
+
+            if (Time.unscaledTime >= _nextPersist)
+            {
+                _nextPersist = Time.unscaledTime + 1f;
+                S.WindowX = Mathf.Round(_ui.Rect.x);
+                S.WindowY = Mathf.Round(_ui.Rect.y);
+                S.Persist();
+            }
+        }
+
+        private void LateUpdate()
+        {
+            // Fallback if the game's cursor controller wasn't found: keep the cursor free ourselves.
+            if (_uiMode && _cursor == null)
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            _run?.Release();
+            _scribe?.Release();
+            if (_uiMode) SetUiMode(false);
+            _ui.Dispose();
+            _dash?.Dispose();
+        }
+
+        private void Add(Line line)
+        {
+            if (line != null) _lines.Add(line);
+        }
+
+        private void TickPlanner()
+        {
+            while (_dash.Commands.TryDequeue(out var c))
+            {
+                if (c.cmd == "goal" && Array.IndexOf(Planner.Goals, c.arg) >= 0 && c.arg != S.PlannerGoal)
+                {
+                    S.PlannerGoal = c.arg;
+                    Log("Planner goal: " + Planner.TitleOf(c.arg));
+                    _nextSnapshot = 0f;
+                }
+            }
+            if (Time.unscaledTime < _nextSnapshot) return;
+            _nextSnapshot = Time.unscaledTime + 1f;
+            Snapshot snap;
+            try
+            {
+                snap = _data.Read();
+                snap.plan = Planner.Make(snap, S.PlannerGoal);
+                if (snap.ok && _data.Pyramid != null) snap.prestige = _feed.Tick(_data.Pyramid, snap, S.PlannerGoal, Log);
+                snap.guide = Strategy.Make(snap, S.PlannerGoal);
+            }
+            catch (Exception e)
+            {
+                snap = new Snapshot { ok = false, why = "Read failed: " + e.Message };
+                if (Time.unscaledTime > _nextReadError) { _nextReadError = Time.unscaledTime + 30f; Log("Planner read failed: " + e); }
+            }
+            snap.version = Version;
+            snap.goal = S.PlannerGoal;
+            _dash.PublishState(Newtonsoft.Json.JsonConvert.SerializeObject(snap));
+        }
+
+        private float _nextReadError;
+
+        internal static PlayerActions LocalActor()
+        {
+            PlayerStats stats = PlayerStats.Local;
+            if (stats == null) return null;
+            PlayerActions actor = stats.GetComponent<PlayerActions>();
+            return actor != null ? actor : null;
+        }
+
+        internal static bool IsHost()
+        {
+            PlayerStats stats = PlayerStats.Local;
+            return stats != null && stats.IsServerInitialized;
+        }
+
+        // ------------------------------------------------------------------ input
+
+        private void HandleKeys()
+        {
+            Keyboard kb = Keyboard.current;
+            if (kb == null) return;
+            Toggle(kb, S.MasterKey, ref S.Master, "All bots");
+            Toggle(kb, S.RunningKey, ref S.Running, "Treadmill/wheel");
+            Toggle(kb, S.WeightsKey, ref S.Weights, "Weights");
+            Toggle(kb, S.SiftKey, ref S.Sift, "Sift");
+            Toggle(kb, S.ScrubKey, ref S.Scrub, "Scrub");
+            Toggle(kb, S.PourKey, ref S.Pour, "Pour");
+            Toggle(kb, S.ScribeKey, ref S.Scribe, "Scribe");
+            Toggle(kb, S.ChiselKey, ref S.Chisel, "Chisel");
+            if (Pressed(kb, S.OverlayKey))
+            {
+                S.ShowOverlay = !S.ShowOverlay;
+                if (!S.ShowOverlay && _uiMode) SetUiMode(false);
+            }
+            if (Pressed(kb, S.UiKey))
+            {
+                if (!S.ShowOverlay) S.ShowOverlay = true;
+                SetUiMode(!_uiMode);
+            }
+        }
+
+        private static bool Pressed(Keyboard kb, Key key) => key != Key.None && kb[key].wasPressedThisFrame;
+
+        private void Toggle(Keyboard kb, Key key, ref bool flag, string name)
+        {
+            if (!Pressed(kb, key)) return;
+            flag = !flag;
+            Log(name + (flag ? " ON" : " OFF"));
+        }
+
+        private void SetUiMode(bool on)
+        {
+            if (on == _uiMode) return;
+            _uiMode = on;
+            if (_cursor == null) _cursor = FindAnyObjectByType<CursorController>();
+            if (_cursor != null)
+            {
+                if (on) _cursor.Push(this);
+                else _cursor.Pop(this);
+            }
+            else if (!on)
+            {
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+            }
+            Log(on ? "UI mode: mouse free (game input paused)" : "UI mode off");
+        }
+
+        // ------------------------------------------------------------------ overlay
+
+        private void OnGUI()
+        {
+            if (!S.ShowOverlay) return;
+            bool interactive = _uiMode || Cursor.visible; // also clickable while a game menu has the cursor
+            _ui.Draw(S, _lines, IsHost(), _uiMode, interactive, Log);
+        }
+    }
+}

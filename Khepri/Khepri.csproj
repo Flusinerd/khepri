@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>Khepri</AssemblyName>
+    <RootNamespace>Khepri</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <DebugType>none</DebugType>
+
+    <!-- Override with: dotnet build -p:GameDir="X:\path\to\How They Built the Pyramids" -->
+    <GameDir Condition="'$(GameDir)' == ''">D:\SteamLibrary\steamapps\common\How They Built the Pyramids</GameDir>
+    <ManagedDir>$(GameDir)\Pyramid_Data\Managed</ManagedDir>
+    <BepInExCore>$(GameDir)\BepInEx\core</BepInExCore>
+    <HasBepInEx Condition="Exists('$(BepInExCore)\BepInEx.dll')">true</HasBepInEx>
+  </PropertyGroup>
+
+  <!-- Game + Unity assemblies (compile-time only, never copied). -->
+  <ItemGroup>
+    <Reference Include="$(ManagedDir)\*.dll"
+               Exclude="$(ManagedDir)\mscorlib.dll;$(ManagedDir)\netstandard.dll;$(ManagedDir)\System*.dll;$(ManagedDir)\Mono.*.dll;$(ManagedDir)\Microsoft.*.dll"
+               Private="false" />
+  </ItemGroup>
+
+  <!-- The planner dashboard page is served from inside the DLL. -->
+  <ItemGroup>
+    <EmbeddedResource Include="dashboard.html" LogicalName="Khepri.dashboard.html" />
+  </ItemGroup>
+
+  <!-- BepInEx entry point: only compiled once BepInEx is installed in the game folder. -->
+  <ItemGroup Condition="'$(HasBepInEx)' == 'true'">
+    <Reference Include="$(BepInExCore)\BepInEx.dll" Private="false" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(HasBepInEx)' != 'true'">
+    <Compile Remove="Plugin.cs" />
+  </ItemGroup>
+
+  <Target Name="WarnNoBepInEx" BeforeTargets="Build" Condition="'$(HasBepInEx)' != 'true'">
+    <Warning Text="BepInEx not found in $(GameDir). Built BotCore only (compile check); install BepInEx 5 and rebuild to get a loadable plugin." />
+  </Target>
+
+  <!-- dotnet build -p:Deploy=true copies the plugin into BepInEx\plugins. -->
+  <Target Name="DeployPlugin" AfterTargets="Build" Condition="'$(Deploy)' == 'true' And '$(HasBepInEx)' == 'true'">
+    <MakeDir Directories="$(GameDir)\BepInEx\plugins\Khepri" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GameDir)\BepInEx\plugins\Khepri" />
+    <Message Importance="high" Text="Deployed $(TargetFileName) to $(GameDir)\BepInEx\plugins\Khepri" />
+  </Target>
+
+</Project>
