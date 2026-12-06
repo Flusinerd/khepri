@@ -152,43 +152,46 @@
   .act .pg .meter { height: 4px; }
   .tag.gain { color: var(--gold); border-color: var(--gold-2); background: var(--gold-wash); font-weight: 650; }
 
-  /* ---------- strategy pillars */
-  .pil { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 2px 10px; padding: 10px 0; border-top: 1px solid var(--hair); }
-  .pil:first-child { border-top: 0; padding-top: 2px; }
-  .pil .n { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700;
-    background: var(--card-2); border: 1px solid var(--hair-2); color: var(--text-2); grid-row: span 2; }
-  .pil .n svg { width: 13px; height: 13px; }
-  .pil.done .n { background: var(--gold); border-color: var(--gold); color: #1a130a; }
-  .pil.lost .n { border-color: var(--crit); color: var(--crit); }
-  .pil .t { font-weight: 650; align-self: center; }
-  .pil .x { grid-column: 2 / 4; color: var(--text-2); font-size: 12.5px; }
+  /* ---------- view tabs, coins */
+  .views { display: flex; gap: 2px; border-bottom: 1px solid var(--hair); margin: -4px 0 18px; }
+  .vt { all: unset; cursor: pointer; padding: 9px 18px 10px; font-weight: 650; font-size: 14px; color: var(--text-2);
+    border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color .15s, border-color .15s; }
+  .vt:hover { color: var(--text); }
+  .vt.on { color: var(--gold); border-bottom-color: var(--gold); }
+  .vt:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; border-radius: 6px; }
+  .coins { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--text-2); }
+  .coins svg { width: 16px; height: 16px; color: var(--gold); }
+  .coins b { color: var(--text); font-size: 14px; }
+  .coins span { font-size: 12px; color: var(--text-3); }
+  .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .view[hidden] { display: none; }
 
-  /* ---------- roadmap phases */
-  .phs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
-  .ph { all: unset; cursor: pointer; box-sizing: border-box; background: var(--well); border: 1px solid var(--hair); border-radius: 10px; padding: 9px 11px; min-width: 0; }
-  .ph > span { display: block; }
-  .ph:hover { border-color: var(--hair-2); }
-  .ph:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-  .ph.sel { border-color: var(--gold-2); background: linear-gradient(180deg, var(--gold-wash), var(--well)); }
-  .ph .ps { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--text-3); display: flex; align-items: center; gap: 5px; }
-  .ph .ps svg { width: 11px; height: 11px; }
-  .ph.now .ps { color: var(--gold); }
-  .ph .t { font-weight: 650; font-size: 13px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ph .r { font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ph .meter { height: 4px; margin: 7px 0 4px; }
-  .phgoal { color: var(--text-2); margin-bottom: 6px; max-width: 90ch; }
-  .steps { list-style: none; margin: 0; padding: 0; }
-  .step { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 1px 10px; padding: 8px 0; border-top: 1px solid var(--hair); }
-  .step .ck { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--hair-2); grid-row: span 2; margin-top: 1px; color: var(--text-3); }
-  .step .ck svg { width: 12px; height: 12px; }
-  .step.done .ck { background: var(--gold); border-color: var(--gold); color: #1a130a; }
-  .step.locked .ck { border-style: dashed; }
-  .step.lost .ck { border-color: var(--crit); color: var(--crit); }
-  .step .t { font-weight: 600; }
-  .step.done .t { color: var(--text-2); font-weight: 500; }
-  .step .w { grid-column: 2; color: var(--text-3); font-size: 12px; }
-  .step .m { grid-column: 3; grid-row: 1 / 3; text-align: right; font-size: 12px; color: var(--text-2); align-self: center; white-space: nowrap; }
-  .step .m b { display: block; color: var(--text); font-size: 13px; font-weight: 650; }
+  /* ---------- stage strip in the plan card */
+  .stages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .st { background: var(--well); border: 1px solid var(--hair); border-radius: 9px; padding: 7px 9px; min-width: 0; }
+  .st > span { display: block; }
+  .st .ps { font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--text-3); display: flex; align-items: center; gap: 4px; }
+  .st .ps svg { width: 10px; height: 10px; }
+  .st { display: flex; flex-direction: column; }
+  .st .t { font-weight: 650; font-size: 12px; line-height: 1.25; margin-top: 2px; flex: 1; overflow-wrap: anywhere; }
+  .st .meter { height: 3px; margin-top: 6px; }
+  .st.now { border-color: var(--gold-2); background: linear-gradient(180deg, var(--gold-wash), var(--well)); }
+  .st.now .ps { color: var(--gold); }
+  .st.done { opacity: .7; }
+  .stgoal { color: var(--text-2); font-size: 12.5px; }
+
+  /* ---------- next unlocks under Do next */
+  .soon { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--hair); font-size: 12.5px; color: var(--text-2); }
+  .soon .k { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--text-3); }
+  .soon b { color: var(--text); font-weight: 650; }
+
+  /* ---------- fold-out under a table */
+  details.more { margin-top: 14px; border-top: 1px solid var(--hair); padding-top: 10px; }
+  details.more summary { cursor: pointer; font-weight: 650; font-size: 13px; color: var(--text-2); }
+  details.more summary .note { font-weight: 400; margin-left: 8px; }
+  details.more[open] summary { margin-bottom: 10px; }
+  .plans .d.work { display: flex; align-items: center; gap: 8px; color: var(--text-3); }
+  .plans .d.work .seg { width: 60px; flex: none; margin: 0; }
 
   /* ---------- pyramid shell */
   .shell { display: flex; flex-direction: column; gap: 2px; align-items: center; padding: 6px 14px 4px; }
@@ -235,19 +238,6 @@
   .kv dt small { display: block; color: var(--text-3); font-size: 11.5px; }
   .kv dd { text-align: right; font-weight: 600; white-space: nowrap; }
 
-  /* ---------- stat tiles */
-  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .tile { background: var(--card); border: 1px solid var(--hair); border-radius: var(--r); padding: 14px 16px 12px; min-width: 0; display: flex; flex-direction: column; }
-  .tile .k { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-2); font-weight: 700; display: flex; gap: 8px; }
-  .tile .k em { font-style: normal; color: var(--text-3); letter-spacing: 0; text-transform: none; font-weight: 400; margin-left: auto; }
-  .tile .v { font-size: 30px; font-weight: 700; line-height: 1.1; margin-top: 6px; letter-spacing: -.01em; }
-  .tile .v small { font-size: 14px; font-weight: 500; color: var(--text-2); margin-left: 4px; letter-spacing: 0; }
-  .tile .d { font-size: 12.5px; color: var(--text-2); margin-top: 2px; }
-  .tile .meter { margin-top: 10px; }
-  .spark { position: relative; height: 40px; margin-top: auto; padding-top: 8px; }
-  .spark svg { display: block; width: 100%; height: 40px; overflow: visible; }
-  .spark .empty { position: absolute; inset: 8px 0 0; display: grid; place-items: center; font-size: 11.5px; color: var(--text-3); border-top: 1px solid var(--hair); }
-
   /* ---------- lists */
   .rows { display: flex; flex-direction: column; }
   .row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-top: 1px solid var(--hair); align-items: center; }
@@ -291,52 +281,10 @@
   .ref .meter.out > i { background: var(--gold); }
   .ref .meter.full > i { background: var(--warn); }
 
-  /* ---------- roadmap */
-  .road { position: relative; height: 40px; margin: 0 6px 10px; }
-  .road .track { position: absolute; left: 0; right: 0; top: 15px; height: 4px; border-radius: 99px; background: var(--well); }
-  .road .tick { position: absolute; top: 9px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; display: grid; place-items: center; cursor: default; }
-  .road .tick::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 2px var(--card); }
-  .road .tick.layer::before { background: var(--text); }
-  .road .tick:hover::before, .road .tick:focus::before { transform: scale(1.3); }
-  .road .tick:focus { outline: none; }
-  .road .now { position: absolute; left: 0; top: 26px; font-size: 10.5px; color: var(--text-3); }
-  .road .end { position: absolute; right: 0; top: 26px; font-size: 10.5px; color: var(--text-3); }
-  .tl { list-style: none; margin: 0; padding: 0; position: relative; }
-  .tl::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 2px; background: var(--hair); }
-  .tl li { position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 0 10px; padding: 7px 0; }
-  .tl li::before { content: ""; position: absolute; left: 1px; top: 13px; width: 10px; height: 10px; border-radius: 50%;
-    background: var(--card); border: 2px solid var(--gold-2); }
-  .tl li.layer::before { border-color: var(--text-2); }
-  .tl li.soon::before { background: var(--gold); border-color: var(--gold); }
-  .tl .nm { grid-column: 2; font-weight: 600; }
-  .tl .w { grid-column: 2; color: var(--text-3); font-size: 12px; }
-  .tl .at { grid-column: 3; grid-row: 1 / 3; text-align: right; font-size: 12px; color: var(--text-3); align-self: center; }
-  .tl .at b { display: block; color: var(--text); font-size: 13px; font-weight: 650; }
-
-  /* ---------- team + tips */
-  .tu { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 9px 0; border-top: 1px solid var(--hair); }
-  .tu:first-child { border-top: 0; padding-top: 0; }
-  .tu .nm { font-weight: 600; }
-  .tu .d { grid-column: 1 / 3; font-size: 12px; color: var(--text-3); }
-  .pips { display: inline-flex; gap: 3px; margin-left: 8px; vertical-align: 1px; }
-  .pips i { width: 14px; height: 5px; border-radius: 2px; background: var(--hair-2); }
-  .pips i.f { background: var(--gold); }
-  .tips { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-  .tips li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; color: var(--text); }
-  .tips svg { width: 16px; height: 16px; color: var(--gold); margin-top: 2px; }
-  .me { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--hair); }
-  .me div { text-align: center; }
-  .me b { display: block; font-size: 20px; font-weight: 700; }
-  .me span { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: .08em; }
-
-  /* ---------- catalog */
-  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
-  .search { background: var(--well); border: 1px solid var(--hair-2); border-radius: 9px; padding: 7px 11px; min-width: 220px; outline: none; }
-  .search:focus { border-color: var(--gold-2); }
+  /* ---------- tables, chips */
   .chip { all: unset; cursor: pointer; font-size: 12px; padding: 5px 11px; border-radius: 99px; border: 1px solid var(--hair-2); color: var(--text-2); }
   .chip:hover { color: var(--text); }
   .chip.on { background: var(--gold-wash); border-color: var(--gold-2); color: var(--gold); }
-  .sep { width: 1px; height: 20px; background: var(--hair-2); margin: 0 4px; }
   .tbl-wrap { overflow: auto; max-height: 460px; border: 1px solid var(--hair); border-radius: 10px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th { position: sticky; top: 0; background: var(--card-2); text-align: left; font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
@@ -347,8 +295,6 @@
   tr:last-child td { border-bottom: 0; }
   tr:hover td { background: rgba(255,255,255,.02); }
   td .d { color: var(--text-3); font-size: 12px; margin-top: 1px; max-width: 520px; }
-  .st { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; }
-  .st i { width: 8px; height: 8px; border-radius: 50%; }
 
   /* ---------- tooltip, empty, footer */
   #tip { position: fixed; z-index: 10; pointer-events: none; background: #0b0906; border: 1px solid var(--hair-2); border-radius: 8px;
@@ -423,8 +369,8 @@
   @media (max-width: 1400px) {
     .grid { grid-auto-flow: dense; }
     .grid > * { order: 9; }
-    .grid > .c-plan { order: 1; } .grid > .c-next { order: 2; } .grid > .c-score { order: 3; } .grid > .c-pillars { order: 4; }
-    .s3, .s4, .s5 { grid-column: span 6; } .s7, .s8 { grid-column: span 12; }
+    .grid > .col { order: 1; } .grid > .c-next { order: 2; }
+    .s3, .s4 { grid-column: span 6; } .s5, .s7, .s8 { grid-column: span 12; }
   }
   @media (max-width: 900px) {
     .grid > * { grid-column: span 12 !important; }
@@ -483,6 +429,7 @@
     </div>
     <span id="role" class="pill">—</span>
     <span id="live" class="live"><i></i><span>connecting</span></span>
+    <span id="coins" class="coins" hidden></span>
     <div class="grow"></div>
     <div class="bell">
       <button class="btn" id="bell" aria-expanded="false" aria-controls="events"><svg><use href="#i-bell"/></svg><span>Events</span><span class="n" id="bellN" hidden>0</span></button>
@@ -500,6 +447,12 @@
       <button class="goal" data-g="speed" role="tab"><svg><use href="#i-speed"/></svg><b>Fastest finish</b><span>to the capstone</span></button>
     </div>
   </div>
+
+  <nav class="views" id="views" role="tablist" aria-label="View">
+    <button class="vt" data-v="now" role="tab">Now</button>
+    <button class="vt" data-v="plans" role="tab">Plans</button>
+    <button class="vt" data-v="score" role="tab">Score</button>
+  </nav>
 
   <div id="body"><div class="waiting"><div><svg style="color:var(--gold)"><use href="#i-scarab"/></svg><b>Waiting for the game</b>Start the game with Khepri installed. This page updates by itself.</div></div></div>
 
@@ -799,6 +752,7 @@ function render() {
   role.className = 'pill ' + (s.ok ? (s.host ? 'host' : 'client') : '');
   if (!s.ok) {
     last.layout = null;
+    $('#coins').hidden = true;
     $('#body').innerHTML = `<div class="waiting"><div><svg style="color:var(--gold)"><use href="#i-scarab"/></svg><b>${esc(s.why || 'Waiting for the game')}</b>This page updates by itself.</div></div>`;
     return;
   }
@@ -807,27 +761,21 @@ function render() {
     hist.push({ t: now, bpm: s.bricksPerSec * 60, cpm: s.coinsPerSec * 60 });
     while (hist.length && now - hist[0].t > 15 * 60000) hist.shift();
   }
-  if (last.layout !== 'game') { buildLayout(); last.layout = 'game'; for (const k in last) if (k !== 'layout') delete last[k]; }
+  if (last.layout !== 'game') { buildLayout(); last.layout = 'game'; for (const k in last) if (k !== 'layout') delete last[k]; showView(); }
   const g = s.guide || null, p = pv(s), pl = s.plan || {};
   if (p && p.rules && p.rules.ranks && p.rules.ranks.length) TOPG = p.rules.ranks[p.rules.ranks.length - 1].grade;
   const head = g && { ...g, next: 0, phases: 0, pillars: 0, rules: 0 };
   const minute = Math.floor(now / 60000), mine = p && p.scenarios.find(x => x.best);
-  section('plan', [head, p && [p.grade, p.rank], s.pin, pendingPlan, minute], renderPlan);
+  section('plan', [head, g && g.phases && g.phases.map(q => [q.id, q.state, q.done, q.total]), s.pin, pendingPlan, minute], renderPlan);
   section('score', [p && [p.total, p.grade, p.points, p.mult, p.tier, Math.round(p.tierLeft / 5), p.crew, p.soloTotal, Math.round(p.activeSeconds / 5), p.activeExact], g && [g.planId, Math.round(g.planMinutes)], s.prestige && s.prestige.why], renderScore);
   section('next', [g && g.next, ui.copied], renderNext);
-  section('pillars', [g && g.pillars], renderPillars);
-  section('phases', [g && g.phases, ui.phase], renderPhases);
+  setCoins(s);
   section('shell', [p && p.shell, p && p.currentLayer, ui.shell, ui.shell === 'work' && mine], renderShell);
   section('plans', [p && p.scenarios.map(x => ({ ...x, jobs: 0 })), p && p.total, s.pin, p && p.pin, p && p.pinMissing, pendingPlan], renderPlans);
   section('sheet', [p && p.lines, p && p.objectives, p && p.total], renderSheet);
-  section('tiles', [s.placed, s.totalCells, s.bricksPerSec, s.coinsPerSec, s.coins, pl.eta, p && [p.tier, Math.round(p.tierLeft / 5)], hist.length, minute], renderTiles);
-  section('buy', [pl.buy, s.coins], renderBuy);
   section('flow', [s.molds, s.refiners, s.roles, pl.bottleneck, s.bricksPerSec], renderFlow);
-  section('road', [pl.upcoming, s.placed], renderRoad);
-  section('team', [s.teamUps, s.placed, s.coins], renderTeam);
-  section('rules', [g && g.rules, s.speedLv, s.strengthLv, s.shabti, Math.round(s.session / 60)], renderRules);
+  section('soon', [pl.upcoming && pl.upcoming.slice(0, 3).map(u => [u.name, u.at, Math.round(u.inSeconds / 30)]), s.placed], renderSoon);
   section('inputs', [p && [p.ratePerMin, p.crew, p.carvePerMin, p.chiselSeconds, p.holes, p.handShare, p.handRoom, p.activeExact, p.sourcesExact, Math.round(p.activeSeconds / 10), Math.round(p.ms / 25), p.canMake, p.canCarve], s.placed], renderInputs);
-  section('cat', [s.items, s.coins, s.placed, ui], renderCatalog);
 }
 function section(id, deps, fn) {
   const key = JSON.stringify(deps);
@@ -837,32 +785,24 @@ function section(id, deps, fn) {
 
 function buildLayout() {
   $('#body').innerHTML = `
-  <div class="grid">
-    <section class="card hero s7 c-plan" id="plan"></section>
-    <section class="card s5 c-score"><header><h2>Prestige now</h2><span class="note" id="scoreNote"></span></header><div id="score"></div></section>
+  <div class="grid view" data-view="now">
+    <div class="s5 col">
+      <section class="card hero c-plan" id="plan"></section>
+      <section class="card"><header><h2>Production line</h2><span class="note" id="flowNote"></span></header><div id="flow"></div></section>
+    </div>
+    <section class="card s7 c-next"><header><h2>Do next</h2><span class="note" id="nextNote"></span><span class="grow"></span><button class="btn" id="copyPlan">${icon('i-copy')}<span>Copy for chat</span></button></header><div id="next"></div><div class="soon" id="soon" hidden></div></section>
+  </div>
 
-    <section class="card s7 c-next"><header><h2>Do next</h2><span class="note" id="nextNote"></span><span class="grow"></span><button class="btn" id="copyPlan">${icon('i-copy')}<span>Copy for chat</span></button></header><div id="next"></div></section>
-    <section class="card s5 c-pillars"><header><h2>The strategy</h2><span class="note">five levers, biggest first</span></header><div id="pillars"></div></section>
+  <div class="grid view" data-view="plans">
+    <section class="card s12"><header><h2>Plans compared</h2><span class="note" id="plansNote"></span></header><div class="tbl-wrap free"><table id="plans" class="plans"></table></div>
+      <details class="more"><summary>What the simulation uses <span class="note">read from your game</span></summary><div id="inputs"></div></details></section>
+  </div>
 
-    <section class="card s8"><header><h2>Roadmap</h2><span class="note" id="roadNote"></span></header><div id="phases"></div></section>
+  <div class="grid view" data-view="score">
+    <section class="card s4 c-score"><header><h2>Prestige now</h2><span class="note" id="scoreNote"></span></header><div id="score"></div></section>
+    <section class="card s4"><header><h2>Score sheet</h2><span class="note">as the game scores it now</span></header><div id="sheet"></div></section>
     <section class="card s4"><header><h2>Pyramid shell</h2><span class="note" id="shellNote"></span><span class="grow"></span>
       <span class="chips" id="shellModes"><button class="chip" data-m="edge">Edge</button><button class="chip" data-m="inside">Inside</button><button class="chip" data-m="work">Work</button><button class="chip" data-m="table">Table</button></span></header><div id="shell"></div></section>
-
-    <section class="card s8"><header><h2>Plans compared</h2><span class="note" id="plansNote"></span></header><div class="tbl-wrap free"><table id="plans" class="plans"></table></div></section>
-    <section class="card s4"><header><h2>Score sheet</h2><span class="note">as the game scores it now</span></header><div id="sheet"></div></section>
-
-    <div class="s12"><div class="tiles" id="tiles"></div></div>
-
-    <section class="card s4"><header><h2>Production line</h2><span class="note" id="flowNote"></span></header><div id="flow"></div></section>
-    <section class="card s4"><header><h2>Shopping list</h2><span class="note" id="buyNote"></span></header><div id="buy" class="rows"></div></section>
-    <section class="card s4"><header><h2>Coming up</h2><span class="note">by team bricks</span></header><div id="road"></div></section>
-
-    <section class="card s4"><header><h2>Team upgrades</h2><span class="note">shared by everyone</span></header><div id="team"></div></section>
-    <section class="card s4"><header><h2>Standing rules</h2><span class="note">true the whole run</span></header><div id="rules"></div></section>
-    <section class="card s4"><header><h2>What the simulation uses</h2><span class="note">read from your game</span></header><div id="inputs"></div></section>
-
-    <section class="card s12"><header><h2>Blueprint catalog</h2><span class="note" id="catNote"></span></header>
-      <div class="filters" id="catFilters"></div><div class="tbl-wrap"><table id="cat"></table></div></section>
   </div>`;
   $('#shellModes').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { ui.shell = b.dataset.m; render(); } });
   $('#copyPlan').addEventListener('click', e => {
@@ -874,7 +814,24 @@ function buildLayout() {
       setTimeout(() => { ui.copied = 0; if (S) render(); }, 2200);
     });
   });
-  buildFilters();
+}
+
+// ---------------------------------------------------------------- views (tabs) and the coin count in the top bar
+const VIEWS = ['now', 'plans', 'score'];
+let view = VIEWS.includes(localStorage.getItem('khepri.view')) ? localStorage.getItem('khepri.view') : 'now';
+function showView() {
+  document.querySelectorAll('#views .vt').forEach(b => { const on = b.dataset.v === view; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  document.querySelectorAll('#body .view').forEach(v => { v.hidden = v.dataset.view !== view; });
+}
+document.getElementById('views').addEventListener('click', e => {
+  const b = e.target.closest('.vt');
+  if (!b) return;
+  view = b.dataset.v; localStorage.setItem('khepri.view', view); showView();
+});
+function setCoins(s) {
+  const c = $('#coins');
+  c.hidden = false;
+  c.innerHTML = `${icon('i-coin')}<b class="num">${num(s.coins)}</b><span>+${fix(s.coinsPerSec * 60, 0)} / min</span>`;
 }
 
 // ---------------------------------------------------------------- the plan
@@ -894,7 +851,6 @@ function renderPlan(el, s) {
     const hours = g.planMinutes / 60, gain = g.planTotal - g.nowTotal;
     const pct = g.planTotal > 0 ? Math.min(100, g.nowTotal / g.planTotal * 100) : 0;
     html += `<div class="kpis">
-      ${kpi('Prestige now', sc(g.nowTotal) + grade(p.grade), esc(p.rank || ''))}
       ${kpi('This plan ends at', rough + sc(g.planTotal) + grade(g.planGrade), esc(g.planRank || ''))}
       ${kpi('Work left', rough + (hours >= 1 ? dur(g.planMinutes * 60).replace(/ \d+ s$/, '') : durH(g.planMinutes)),
         hours > 0.05 ? `<span ${tipAttr('Done at about ' + clock(g.planMinutes * 60), 'if you play straight through from now at the pace measured so far')}>done ≈ ${clock(g.planMinutes * 60)}</span>` + (gain > 0 ? ' · +' + sc(gain / hours) + ' an hour' : '') : '')}
@@ -905,11 +861,16 @@ function renderPlan(el, s) {
   }
   const notes = [];
   if (g.pinLost && want) notes.push(`<div class="status">${icon('i-warn', 'tone-warn')}<div><b>Your picked plan is off the list right now</b><span>It cannot be scored at the moment, so the goal decides. It is followed again as soon as it is back.</span>${back}</div></div>`);
-  if (g.planBlocker) notes.push(note('warn', 'i-warn', 'Needed first', g.planBlocker));
-  if (g.planWaits) notes.push(note('info', 'i-info', 'Opens later', g.planWaits));
-  if (g.stage) notes.push(note('gold', 'i-pyr', 'Stage: ' + g.stage, g.stageGoal || ''));
   if (!p) notes.push(note('info', 'i-info', 'Scoring', (s.prestige && s.prestige.why) || READING));
-  html += `<div class="notes">${notes.join('')}</div>`;
+  const phases = g.phases || [];
+  if (phases.length) {
+    const PH = { done: 'Done', now: 'Now', open: 'Open', later: 'Later' };
+    html += `<div class="stages">${phases.map(q => `<div class="st ${esc(q.state)}" ${tipAttr(q.title + ' · ' + q.range, q.done + ' of ' + q.total + ' steps' + (q.goal ? ' · ' + q.goal : ''))}>
+      <span class="ps">${q.state === 'done' ? icon('i-check') : ''}${PH[q.state] || ''}</span><span class="t">${tx(q.title)}</span>
+      <span class="meter"><i style="width:${q.total ? q.done / q.total * 100 : 0}%"></i></span></div>`).join('')}</div>`;
+    if (g.stageGoal) html += `<div class="stgoal">${tx(g.stageGoal)}</div>`;
+  }
+  if (notes.length) html += `<div class="notes">${notes.join('')}</div>`;
   el.innerHTML = html;
 }
 
@@ -958,7 +919,7 @@ function renderScore(el, s) {
 // ---------------------------------------------------------------- do next
 const ACT_ICON = { alert: 'i-warn', fix: 'i-warn', unlock: 'i-unlock', build: 'i-build', swap: 'i-swap', carve: 'i-carve', crown: 'i-crown', buy: 'i-coin', step: 'i-tip' };
 function renderNext(el, s) {
-  const list = (s.guide && s.guide.next) || [];
+  const list = ((s.guide && s.guide.next) || []).filter(a => a.id !== 'later');   // "later" says there is nothing to do yet
   $('#nextNote').textContent = list.length ? 'in this order' : '';
   const cb = $('#copyPlan');
   if (cb) { cb.lastChild.textContent = ui.copied ? 'Copied' : 'Copy for chat'; cb.classList.toggle('on', !!ui.copied); cb.hidden = !list.length; }
@@ -968,42 +929,6 @@ function renderNext(el, s) {
     return `<li class="act"><div class="ic">${icon(ACT_ICON[a.kind] || 'i-tip', 'tone-' + (a.tone || 'info'))}</div>
       <div class="t">${tx(a.title)}</div><div>${tag}</div><div class="dt">${tx(a.detail || '')}</div>${pg}</li>`;
   }).join('')}</ol>` : WAIT('Nothing to do right now.');
-}
-
-// ---------------------------------------------------------------- the strategy: five levers
-function renderPillars(el, s) {
-  const list = (s.guide && s.guide.pillars) || [];
-  el.innerHTML = list.map((q, i) => `<div class="pil ${esc(q.state || '')}"><div class="n">${q.state === 'done' ? icon('i-check') : q.state === 'lost' ? icon('i-x') : i + 1}</div>
-    <div class="t">${tx(q.title)}</div><div>${q.tag ? `<span class="tag">${tx(q.tag)}</span>` : ''}</div><div class="x">${tx(q.text)}</div></div>`).join('') || WAIT('The strategy appears once a pyramid is loaded.');
-}
-
-// ---------------------------------------------------------------- roadmap: phases with steps that tick themselves off
-const PH_STATE = { done: 'Done', now: 'Now', open: 'Open steps', later: 'Later' };
-const STEP_ICON = { done: 'i-check', locked: 'i-lock', lost: 'i-x' };
-function renderPhases(el, s) {
-  const phases = (s.guide && s.guide.phases) || [];
-  if (!phases.length) { $('#roadNote').textContent = ''; el.innerHTML = WAIT('The roadmap appears once a pyramid is loaded.'); return; }
-  const auto = (phases.find(q => q.state === 'now') || phases.find(q => q.state === 'open') || phases[phases.length - 1]).id;
-  const sel = phases.some(q => q.id === ui.phase) ? ui.phase : auto;
-  const done = phases.reduce((n, q) => n + q.done, 0), total = phases.reduce((n, q) => n + q.total, 0);
-  $('#roadNote').textContent = `${done} of ${total} steps done · ticked off from the game data`;
-  const chips = phases.map(q => `<button class="ph ${esc(q.state)} ${q.id === sel ? 'sel' : ''}" data-ph="${esc(q.id)}" aria-pressed="${q.id === sel}">
-      <span class="ps">${q.state === 'done' ? icon('i-check') : ''}${PH_STATE[q.state] || ''}</span>
-      <span class="t">${tx(q.title)}</span><span class="r">${tx(q.range)}</span>
-      <span class="meter"><i style="width:${q.total ? q.done / q.total * 100 : 0}%"></i></span><span class="r num">${q.done} of ${q.total} steps</span></button>`).join('');
-  const ph = phases.find(q => q.id === sel);
-  const steps = (ph.steps || []).map(st => {
-    const m = [];
-    if (st.need > 1) m.push(`<b class="num">${num(st.have)} / ${num(st.need)}</b>`);
-    else if (st.state === 'done') m.push('<b>done</b>');
-    if (st.state === 'locked' && st.at > 0) m.push(`at ${num(st.at)} bricks`);
-    else if (st.state !== 'done' && st.price > 0) m.push(`${num(st.price)} coins`);
-    if (st.tag) m.push(tx(st.tag));
-    return `<li class="step ${esc(st.state)}"><div class="ck" role="img" aria-label="${esc(st.state)}">${STEP_ICON[st.state] ? icon(STEP_ICON[st.state]) : ''}</div>
-      <div class="t">${tx(titleCase(st.title))}</div><div class="m">${m.join(' ')}</div><div class="w">${tx(st.why || '')}</div></li>`;
-  }).join('');
-  el.innerHTML = `<div class="phs">${chips}</div><div class="phgoal">${tx(ph.goal || '')}</div><ul class="steps">${steps}</ul>`;
-  el.onclick = e => { const b = e.target.closest('.ph'); if (b) { ui.phase = b.dataset.ph === auto ? null : b.dataset.ph; render(); } };
 }
 
 // ---------------------------------------------------------------- pyramid shell: what every layer is made of
@@ -1075,7 +1000,7 @@ function renderPlans(el, s) {
   const list = [...p.scenarios].sort((a, b) => a.minutes - b.minutes || a.total - b.total);
   const max = Math.max(1, ...list.map(x => x.total));
   $('#plansNote').textContent = `${list.length} ways to finish this pyramid, shortest first, each scored with the game's own rules`;
-  const head = `<thead><tr><th>Plan</th><th class="r">Prestige</th><th>Grade</th><th class="r">Work left</th><th>Crowned in</th><th class="r">Bricks</th><th class="r">Swaps</th><th class="r">Carvings</th><th class="r">Per hour</th></tr></thead>`;
+  const head = `<thead><tr><th>Plan</th><th class="r">Prestige</th><th>Grade</th><th class="r">Work left</th><th>Crowned in</th><th class="r">Per hour</th></tr></thead>`;
   const want = pendingPlan ?? (s.pin || ''), settled = want === (p.pin || '') || (p.pinMissing && want === (s.pin || ''));
   const body = list.map(x => {
     const hours = x.minutes / 60, gain = x.total - p.total, bricks = x.need.reduce((a, b) => a + b, 0);
@@ -1090,14 +1015,12 @@ function renderPlans(el, s) {
     return `<tr class="${x.best ? 'best' : ''}">
       <td><div class="pt">${tx(x.title)}${x.best ? `<span class="badge pick">${mine ? 'your pick' : 'picked'}</span>` : ''}${x.goalPick && !x.best ? '<span class="badge goalpick">goal pick</span>' : ''}${x.current ? '<span class="badge">as now</span>' : ''}${follow}</div>
         <div class="d">${tx(x.blurb)}</div>
+        <div class="d work" ${tipAttr(num(bricks) + ' bricks to make', mix || 'none')}>${seg}<span>${[num(bricks) + ' bricks', x.chisel ? num(x.chisel) + ' swaps' : '', x.carve ? num(x.carve) + ' carvings' : ''].filter(Boolean).join(' · ')}</span></div>
         ${x.blocker ? `<div class="d need">${icon('i-warn', 'tone-warn')}<span>${tx(x.blocker)}</span></div>` : ''}${x.waits ? `<div class="d need">${icon('i-info', 'tone-info')}<span>${tx(x.waits)}</span></div>` : ''}</td>
       <td class="r num" ${tipAttr(num(x.total) + ' prestige', x.rank || '')}><b>${sc(x.total)}</b><div class="bar"><i style="width:${(x.total / max * 100).toFixed(1)}%"></i></div></td>
       <td>${grade(x.grade)}</td>
       <td class="r num">${x.roughTime ? '≈ ' : ''}${durH(x.minutes)}</td>
       <td><span class="num">${mult(x.tierMult)}</span><div class="d">${esc(x.tier || '')}</div></td>
-      <td class="r num" ${tipAttr(num(bricks) + ' bricks to make', mix || 'none')}>${num(bricks)}${seg}</td>
-      <td class="r num">${x.chisel ? num(x.chisel) : '—'}</td>
-      <td class="r num">${x.carve ? num(x.carve) : '—'}</td>
       <td class="r num" ${x.perHour ? tipAttr(sc(x.perHour) + ' an hour over the whole run', 'the final score divided by all hours played when this plan crowns. The column shows what the work still to do adds per hour.') : ''}>${hours > 0.05 && gain > 0 ? '+' + sc(gain / hours) : '—'}</td></tr>`;
   }).join('');
   el.innerHTML = head + `<tbody>${body}</tbody>`;
@@ -1116,77 +1039,6 @@ function renderSheet(el, s) {
       <div class="p num">+${sc(o.gain)}<small>${o.minutes > 0 ? durH(o.minutes) + ' of work' : ''}</small></div><div class="w">${tx(o.why || '')}</div></div>`).join('');
   el.innerHTML = lines + `<div class="total"><span>${num(p.points)} points ${mult(p.mult)}</span><span class="num">${num(p.total)}</span></div>` +
     (rows ? `<div class="subh">Still on the table<em>worth, if you did only that</em></div>${rows}` : '');
-}
-
-// ---------------------------------------------------------------- tiles with sparklines
-function spark(key, label, unit) {
-  const pts = hist.filter(h => h[key] != null);
-  if (pts.length < 3) return `<div class="spark"><div class="empty">trend builds over the next minutes</div></div>`;
-  const W = 300, H = 40, max = Math.max(...pts.map(p => p[key]), 0.0001);
-  const t0 = pts[0].t, t1 = pts[pts.length - 1].t, span = Math.max(1, t1 - t0);
-  const xy = pts.map(p => [(p.t - t0) / span * W, H - 3 - (p[key] / max) * (H - 8)]);
-  const line = xy.map(q => q.map(v => v.toFixed(1)).join(',')).join(' ');
-  const [ex, ey] = xy[xy.length - 1];
-  const hits = pts.map((p, i) => {
-    const x0 = i ? (xy[i - 1][0] + xy[i][0]) / 2 : 0, x1 = i < xy.length - 1 ? (xy[i][0] + xy[i + 1][0]) / 2 : W;
-    const ago = Math.round((t1 - p.t) / 1000);
-    return `<rect x="${x0.toFixed(1)}" y="0" width="${(x1 - x0).toFixed(1)}" height="${H}" fill="transparent" data-x="${xy[i][0].toFixed(1)}" ${tipAttr(fix(p[key], 1) + ' ' + unit, label + (ago ? ' · ' + dur(ago) + ' ago' : ' · now'))} tabindex="-1"/>`;
-  }).join('');
-  return `<div class="spark"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="${esc(label)} over the last ${dur(span / 1000)}">
-    <line x1="0" x2="${W}" y1="${H - 3}" y2="${H - 3}" stroke="var(--hair)" stroke-width="1" vector-effect="non-scaling-stroke"/>
-    <polygon points="0,${H - 3} ${line} ${ex.toFixed(1)},${H - 3}" fill="var(--gold-wash)"/>
-    <polyline points="${line}" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-    <line class="xh" x1="0" x2="0" y1="0" y2="${H}" stroke="var(--text-3)" stroke-width="1" vector-effect="non-scaling-stroke" visibility="hidden"/>
-    ${hits}
-  </svg><i style="position:absolute;right:${(100 - ex / W * 100).toFixed(2)}%;top:${8 + ey}px;width:9px;height:9px;margin:-4.5px -4.5px 0 0;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--card)"></i></div>`;
-}
-document.addEventListener('pointermove', e => {
-  document.querySelectorAll('.spark .xh').forEach(l => l.setAttribute('visibility', 'hidden'));
-  const r = e.target.closest?.('.spark rect[data-x]');
-  if (r) { const l = r.parentNode.querySelector('.xh'); l.setAttribute('x1', r.dataset.x); l.setAttribute('x2', r.dataset.x); l.setAttribute('visibility', 'visible'); }
-});
-function renderTiles(el, s) {
-  const pl = s.plan || {}, p = pv(s), pct = s.totalCells ? s.placed / s.totalCells * 100 : 0;
-  const cur = s.layers[s.currentLayer] || { cells: 1, filled: 0 };
-  el.innerHTML = `
-    <div class="tile"><div class="k">Pyramid<em>layer ${s.currentLayer + 1} of ${s.layerCount}</em></div>
-      <div class="v">${fix(pct, 1)}<small>%</small></div>
-      <div class="d">${num(s.placed)} of ${num(s.totalCells)} bricks · layer ${num(cur.filled)}/${num(cur.cells)}</div>
-      <div class="meter"><i style="width:${pct}%"></i></div></div>
-    <div class="tile"><div class="k">Capstone at this pace<em>${pl.etaLayer >= 0 ? 'layer done in ' + dur(pl.etaLayer) : ''}</em></div>
-      <div class="v">${pl.eta >= 0 ? dur(pl.eta) + `<small>≈ ${clock(pl.eta)}</small>` : '—'}</div>
-      <div class="d">${p ? `${esc(p.tier || '')} ${mult(p.tierMult)}${p.tierLeft > 0 ? ' · ' + dur(p.tierLeft) + ' left in the tier' : ''}` : 'time bonus: reading the pyramid'}</div>
-      <div class="meter"><i style="width:${p && p.tierLeft > 0 ? Math.min(100, p.activeSeconds / (p.activeSeconds + p.tierLeft) * 100) : 100}%"></i></div></div>
-    <div class="tile"><div class="k">Bricks per minute<em>last 90 s</em></div>
-      <div class="v">${fix(s.bricksPerSec * 60, 1)}</div>
-      <div class="d">${s.bricksPerSec > 0 ? '1 brick every ' + fix(1 / s.bricksPerSec, 1) + ' s' : 'place a few bricks to measure'}</div>
-      ${spark('bpm', 'Bricks per minute', 'bricks/min')}</div>
-    <div class="tile"><div class="k">Coins<em>${fix(s.coinsPerSec * 60, 0)} / min income</em></div>
-      <div class="v">${num(s.coins)}</div>
-      <div class="d">${num(pl.remainingValue)} still in the pyramid as mud bricks</div>
-      ${spark('cpm', 'Coin income', 'coins/min')}</div>`;
-}
-
-// ---------------------------------------------------------------- shopping list
-function affordHtml(r, coins) {
-  const pct = r.price > 0 ? Math.min(100, coins / r.price * 100) : 100;
-  const ok = r.affordIn === 0;
-  const when = ok ? '<span class="ok-t">Affordable now</span>' : r.affordIn > 0 ? `in ${dur(r.affordIn)}` : 'needs income';
-  return { pct, ok, when };
-}
-function renderBuy(el, s) {
-  const pl = s.plan || {}, list = pl.buy || [];
-  $('#buyNote').textContent = list.length ? 'ranked for ' + (pl.goalTitle || 'your goal').toLowerCase() : '';
-  el.innerHTML = list.map((r, i) => {
-    const a = affordHtml(r, s.coins);
-    return `<div class="row" ${tipAttr(r.name, r.desc || r.reason)}>
-      <div class="rank">${i + 1}</div>
-      <div class="nm">${esc(r.name)} <span class="tag" style="margin-left:6px">${esc(r.kind)}</span></div>
-      <div class="pr num">${num(r.price)} <small>¢</small></div>
-      <div class="sub"><div class="why">${esc(r.reason)}</div>
-        <div><div class="meter ${a.ok ? 'ok' : ''}"><i style="width:${a.pct}%"></i></div><div class="when">${a.when}</div></div></div>
-    </div>`;
-  }).join('') || '<div class="faint">Nothing to buy right now.</div>';
 }
 
 // ---------------------------------------------------------------- production flow
@@ -1223,41 +1075,12 @@ function renderFlow(el, s) {
     ${refs ? `<div class="refs">${refs}</div>` : ''}`;
 }
 
-// ---------------------------------------------------------------- roadmap
-function renderRoad(el, s) {
-  const ups = s.plan.upcoming || [];
-  if (!ups.length) { el.innerHTML = '<div class="faint">Everything is unlocked.</div>'; return; }
-  const from = s.placed, to = Math.max(...ups.map(u => u.at), from + 1);
-  const ticks = ups.map(u => {
-    const x = (u.at - from) / (to - from) * 100;
-    return `<span class="tick ${u.name.startsWith('Layer ') ? 'layer' : ''}" style="left:${x.toFixed(2)}%" ${tipAttr(u.name, u.what + ' · at ' + num(u.at) + ' bricks' + (u.inSeconds >= 0 ? ' · in ' + dur(u.inSeconds) : ''))}></span>`;
-  }).join('');
-  const soon = ups[0].at;
-  const list = ups.map(u => `
-    <li class="${u.name.startsWith('Layer ') ? 'layer' : ''} ${u.at === soon ? 'soon' : ''}">
-      <div class="nm">${esc(u.name)}</div><div class="w">${esc(u.what)}</div>
-      <div class="at"><b class="num">${u.inSeconds >= 0 ? 'in ' + dur(u.inSeconds) : num(u.at - s.placed) + ' to go'}</b>${num(u.at)} bricks</div></li>`).join('');
-  el.innerHTML = `<div class="road"><div class="track"></div><span class="now">now · ${num(from)}</span>${ticks}<span class="end">${num(to)}</span></div><ul class="tl">${list}</ul>`;
-}
-
-// ---------------------------------------------------------------- team upgrades
-function renderTeam(el, s) {
-  el.innerHTML = s.teamUps.map(t => {
-    const pips = Array.from({ length: t.max }, (_, i) => `<i class="${i < t.level ? 'f' : ''}"></i>`).join('');
-    const right = t.level >= t.max ? '<span class="ok-t">max</span>'
-      : t.gate > s.placed ? `<span class="faint">at ${num(t.gate)} bricks</span>`
-      : `<b class="num">${num(t.price)}</b> <span class="faint">¢</span>${s.coins >= t.price ? ' <span class="ok-t">·  now</span>' : ''}`;
-    return `<div class="tu"><div class="nm">${esc(t.name)}<span class="pips" aria-label="level ${t.level} of ${t.max}">${pips}</span></div><div>${right}</div>
-      <div class="d">${esc(t.desc || '')}</div></div>`;
-  }).join('') || '<div class="faint">No team upgrades found.</div>';
-}
-
-// ---------------------------------------------------------------- standing rules + you
-function renderRules(el, s) {
-  const rules = (s.guide && s.guide.rules) || [];
-  el.innerHTML = `<ul class="tips">${rules.map(t => `<li>${icon('i-tip')}<span>${tx(t)}</span></li>`).join('')}</ul>
-    <div class="me"><div><b>${s.speedLv}</b><span>speed</span></div><div><b>${s.strengthLv}</b><span>strength</span></div>
-      <div><b>${s.shabti}</b><span>shabti</span></div><div><b>${dur(s.session).replace(/ \d+ s$/, '')}</b><span>session</span></div></div>`;
+// ---------------------------------------------------------------- next unlocks (one line under Do next)
+function renderSoon(el, s) {
+  const ups = ((s.plan && s.plan.upcoming) || []).slice(0, 3);
+  el.innerHTML = ups.length ? `<span class="k">Next unlocks</span>` + ups.map(u =>
+    `<span class="u" ${tipAttr(u.name, u.what + ' · at ' + num(u.at) + ' bricks')}><b>${esc(u.name)}</b> ${u.inSeconds >= 0 ? 'in ' + dur(u.inSeconds).replace(/ \d+ s$/, '') : num(u.at - s.placed) + ' bricks to go'}</span>`).join('') : '';
+  el.hidden = !ups.length;
 }
 
 // ---------------------------------------------------------------- what the simulation uses
@@ -1277,59 +1100,6 @@ function renderInputs(el, s) {
     ['Last run', `${Math.round(p.ms || 0)} ms`, `${p.scenarios.length} plans over ${num(s.totalCells)} cells`],
   ];
   el.innerHTML = `<dl class="kv">${rows.map(([k, v, d]) => `<div><dt>${esc(k)}${d ? `<small>${esc(d)}</small>` : ''}</dt><dd class="num">${esc(v)}</dd></div>`).join('')}</dl>`;
-}
-
-// ---------------------------------------------------------------- catalog
-const STATUS = {
-  None: ['Buyable', 'var(--good)'], Bricks: ['Locked', 'var(--text-3)'], LevelBricks: ['Next level locked', 'var(--text-3)'],
-  Permits: ['At cap', 'var(--serious)'], NeedsItem: ['Needs item', 'var(--text-3)'],
-};
-function buildFilters() {
-  const f = $('#catFilters');
-  f.innerHTML = `<input class="search" id="catQ" type="search" placeholder="Search blueprints…" aria-label="Search blueprints">
-    <span class="sep"></span><span id="catRoles"></span><span class="sep"></span>
-    ${['Buyable', 'Locked', 'All'].map(x => `<button class="chip" data-status="${x}">${x}</button>`).join(' ')}`;
-  $('#catQ').value = ui.q;
-  $('#catQ').addEventListener('input', e => { ui.q = e.target.value; render(); });
-  f.addEventListener('click', e => {
-    const b = e.target.closest('.chip'); if (!b) return;
-    if (b.dataset.status) ui.status = b.dataset.status;
-    if (b.dataset.role) ui.role = b.dataset.role;
-    render();
-  });
-}
-const COLS = [
-  ['name', 'Blueprint', ''], ['role', 'Role', ''], ['where', 'Where', ''], ['price', 'Price', 'r'],
-  ['owned', 'Owned', 'r'], ['status', 'Status', ''],
-];
-function renderCatalog(el, s) {
-  const roles = ['All', ...[...new Set(s.items.map(i => i.role))].sort()];
-  $('#catRoles').innerHTML = roles.map(r => `<button class="chip ${ui.role === r ? 'on' : ''}" data-role="${esc(r)}">${esc(r)}</button>`).join(' ');
-  document.querySelectorAll('#catFilters [data-status]').forEach(b => b.classList.toggle('on', b.dataset.status === ui.status));
-  const q = ui.q.trim().toLowerCase();
-  let rows = s.items.filter(i =>
-    (ui.role === 'All' || i.role === ui.role) &&
-    (ui.status === 'All' || (ui.status === 'Buyable' ? i.lockState === 'None' : i.lockState !== 'None')) &&
-    (!q || (i.name + ' ' + (i.desc || '')).toLowerCase().includes(q)));
-  const val = (i, k) => k === 'owned' ? (i.upgrade ? i.level : i.count) : k === 'status' ? (i.lockState === 'None' ? 0 : i.needBricks || 1e12) : i[k];
-  rows.sort((a, b) => { const x = val(a, ui.sort), y = val(b, ui.sort); return (typeof x === 'string' ? x.localeCompare(y) : x - y) * ui.dir; });
-  $('#catNote').textContent = `${rows.length} of ${s.items.length}`;
-  const head = `<thead><tr>${COLS.map(([k, label, c]) => `<th class="${c}" data-sort="${k}" aria-sort="${ui.sort === k ? (ui.dir > 0 ? 'ascending' : 'descending') : 'none'}">${label}${ui.sort === k ? `<span class="arr">${ui.dir > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('')}</tr></thead>`;
-  const body = rows.map(i => {
-    const [stTxt, stCol] = STATUS[i.lockState] || [i.lockState, 'var(--text-3)'];
-    const stDetail = i.lockState === 'Bricks' || i.lockState === 'LevelBricks' ? ` · ${num(i.needBricks)} bricks (${num(i.needBricks - s.placed)} to go)` : '';
-    const owned = i.upgrade ? `lvl ${i.level}/${i.maxLevel}` : `${i.count}${i.cap >= 0 ? ' / ' + i.cap : ''}`;
-    const afford = i.lockState === 'None' && i.price >= 0 && s.coins >= i.price;
-    return `<tr><td><div style="font-weight:600">${esc(i.name)}</div><div class="d">${esc(i.desc || '')}</div></td>
-      <td>${esc(i.role)}</td><td class="faint">${i.upgrade ? 'Stall (you)' : esc(i.where)}</td>
-      <td class="r num">${i.price >= 0 ? num(i.price) : '—'}${afford ? '<div class="ok-t" style="font-size:11px">affordable</div>' : ''}</td>
-      <td class="r num">${owned}</td>
-      <td><span class="st"><i style="background:${stCol}"></i>${stTxt}</span><div class="d">${stDetail.slice(3)}</div></td></tr>`;
-  }).join('') || `<tr><td colspan="${COLS.length}" class="faint" style="padding:18px">No blueprints match.</td></tr>`;
-  el.innerHTML = head + `<tbody>${body}</tbody>`;
-  el.querySelectorAll('th').forEach(th => th.addEventListener('click', () => {
-    const k = th.dataset.sort; ui.dir = ui.sort === k ? -ui.dir : 1; ui.sort = k; render();
-  }));
 }
 
 poll();

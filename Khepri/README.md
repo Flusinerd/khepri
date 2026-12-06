@@ -72,23 +72,27 @@ Pick a goal at the top. The choice is saved.
 | **Best rank** | The least work that still reaches the best grade within reach. |
 | **Fastest finish** | The shortest way to the capstone. |
 
-You can also follow any other plan: press **Follow** on its row in *Plans compared*. Everything on the page (Do next, the roadmap, the work per layer) switches to it, and the row the goal would have picked is marked. **Pin** keeps the goal's own pick even when the goal would later move on. A goal button, or *Back to the goal's pick*, hands the choice back. The pick is saved.
+You can also follow any other plan: press **Follow** on its row in *Plans compared*. Everything on the page (Do next, the stages, the work per layer) switches to it, and the row the goal would have picked is marked. **Pin** keeps the goal's own pick even when the goal would later move on. A goal button, or *Back to the goal's pick*, hands the choice back. The pick is saved.
 
-What the page shows:
+What the page shows, in three tabs (the one you pick is remembered). Your coins and coin income sit in the top bar.
 
-- **The plan**: the picked plan, where your score stands now, where the plan ends, how much work is left and which time tier it is crowned in.
-- **Do next**: the ordered list for right now. What goes inside and on the edge of the layer in work, which edge bricks to swap first, how much to carve, what to buy, and warnings (chiselled holes, the Hand-Made budget). When carving is the slow part of the plan, it says how many more Printing Presses would keep pace. **Copy for chat** puts the plan and the list on the clipboard as plain text for your team.
-- **The strategy**: the five levers that decide the score, biggest first, each with your current figure.
-- **Roadmap**: five stages from the first mold to the crowning. Every step ticks itself off from the game data (what you own, what is placed, what is carved).
+**Now** fits one screen:
+
+- **The plan**: the picked plan, where it ends, how much work is left and which time tier it is crowned in, how much of its score is already on the pyramid, and the five stages from the first mold to the crowning with the one you're in.
+- **Do next**: the only ordered list on the page. What goes inside and on the edge of the layer in work, which edge bricks to swap first, how much to carve, what to buy, and warnings (chiselled holes, the Hand-Made budget). When carving is the slow part of the plan, it says how many more Printing Presses would keep pace. Below it, the next three unlocks with their times. **Copy for chat** puts the plan and the list on the clipboard as plain text for your team.
+- **Production line**: molds filling, drying and ready, the refiners, and the bottleneck.
+
+**Plans**: every plan with score, grade, work left, time tier and prestige gained per hour, plus the bricks, swaps and carvings it takes. *What the simulation uses* folds out below the table: players online, play time, the Hand-Made share and your measured rates.
+
+**Score**:
+
 - **Prestige now**: score, grade and rank ladder, the time tiers with markers for now and for the end of the plan, and what crowning with one player online would change.
-- **Pyramid shell**: every layer's edge and inside by brick kind, with friezes and plain outside bricks. **Work** lists what the followed plan still asks of each layer: inside bricks by kind, edge bricks, swaps now and later, friezes.
-- **Plans compared**: every plan with score, grade, work left, time tier, bricks, swaps, carvings and prestige gained per hour.
 - **Score sheet**: the lines the game would score now, and what each open bonus is still worth.
-- Below that: production line with the bottleneck, shopping list, coming unlocks, team upgrades, standing rules, the inputs the simulation uses, and the blueprint catalog.
+- **Pyramid shell**: every layer's edge and inside by brick kind, with friezes and plain outside bricks. **Work** lists what the followed plan still asks of each layer: inside bricks by kind, edge bricks, swaps now and later, friezes.
 
-Times are also given as clock times (when the plan is done, when the time tier ends, when the capstone is due at the current pace), assuming you play straight through. The browser tab shows grade, score and the time left in the tier.
+Times are also given as clock times (when the plan is done, when the time tier ends), assuming you play straight through. The browser tab shows grade, score and the time left in the tier.
 
-**Events** (top right) lists what happened while you were looking at the game: a finished layer, a new grade or stage, the line stalling, the Hand-Made budget at risk, the time bonus about to drop (15 and 5 minutes before) or dropped, a shopping-list item coming within reach, a roadmap step done, the plan changing. Each one also pops up on the page. *Sound* adds a short chime, *Desktop notifications* shows them through the browser while the tab is in the background; both are off until you switch them on and are remembered by the browser.
+**Events** (top right) lists what happened while you were looking at the game: a finished layer, a new grade or stage, the line stalling, the Hand-Made budget at risk, the time bonus about to drop (15 and 5 minutes before) or dropped, something to buy coming within reach, a stage step done, the plan changing. Each one also pops up on the page. *Sound* adds a short chime, *Desktop notifications* shows them through the browser while the tab is in the background; both are off until you switch them on and are remembered by the browser.
 
 How the numbers come about:
 
