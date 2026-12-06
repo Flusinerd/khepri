@@ -32,7 +32,12 @@
   <!-- BepInEx entry point: only compiled once BepInEx is installed in the game folder. -->
   <ItemGroup Condition="'$(HasBepInEx)' == 'true'">
     <Reference Include="$(BepInExCore)\BepInEx.dll" Private="false" />
+    <!-- HarmonyX ships with BepInEx; the placing guard hooks two of the game's methods with it. -->
+    <Reference Include="$(BepInExCore)\0Harmony.dll" Private="false" />
   </ItemGroup>
+  <PropertyGroup Condition="'$(HasBepInEx)' == 'true'">
+    <DefineConstants>$(DefineConstants);HARMONY</DefineConstants>
+  </PropertyGroup>
   <ItemGroup Condition="'$(HasBepInEx)' != 'true'">
     <Compile Remove="Plugin.cs" />
   </ItemGroup>

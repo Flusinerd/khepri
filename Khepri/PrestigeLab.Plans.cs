@@ -349,6 +349,7 @@ namespace Khepri
                                 {
                                     added.Add(new PrestigeCarving { Layer = l, X = x, Z = z, Quality = (byte)quality, Pattern = (byte)(ring ? 8 : 1), Frieze = ring, Canned = true, Author = "" });
                                     if (rc.carveAll) s.carve++;
+                                    if (rc.carveAll && !ring) job.innerCarve++;
                                 }
                             }
                             grid?.Set(l, x, z, k);

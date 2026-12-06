@@ -22,6 +22,8 @@ dotnet bin\Release\net9.0\Harness.dll save save.json out.json 1 100,100,100,27 p
 
 Arguments: `save <exported save>` or `fresh <bricks placed>`, the output file, players online, bricks a minute by kind (plain, polished, glazed, golden; `0` means not measured), the goal (`prestige`, `tier`, `rank`, `speed`), and optionally the id of a plan to follow instead of the goal's pick (`skin`, `max`, `fast`, ...: the `id` of a scenario in the output).
 
+After the plans it prints a `PLACING` section: the rules *Place by plan* (`Khepri/PlaceRules.cs`) derives from the followed plan, per layer and for inside, edge and hole, with the sample bricks that fit. It first runs fixed cases with a known answer; a failed check is listed and the exit code is 1.
+
 If the game is not in the default Steam folder, pass it to the build with `-p:GameDir="X:\path\to\How They Built the Pyramids"` and set the environment variable `PYRAMIDS_GAME_DIR` to the same folder before running.
 
 `save.json` is an export of a world save: bricks per cell, carvings, play time, who placed what and what is owned. It holds no player names. To export your own (world slot 1 by default, the save is only read):

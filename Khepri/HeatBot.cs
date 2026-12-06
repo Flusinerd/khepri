@@ -38,6 +38,7 @@ namespace Khepri
             float bar = Mathf.Clamp01(heat / 100f);
             string head = $"{heat:0} / 100" + (phase != HeatPhase.Normal ? $" · {phase}" : "");
 
+            if (heat < 40f && phase == HeatPhase.Normal && Time.time >= _lastActionUntil) return null;   // cool: nothing to show
             if (!on) return Line.Info("Heat", head + " · auto-cooling off", bar);
             if (Time.time < _lastActionUntil) return Line.Info("Heat", head + " · " + _lastAction, bar);
             if (mode != null)

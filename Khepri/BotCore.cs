@@ -26,7 +26,14 @@ namespace Khepri
         private PourBot _pour;
         private ScribeBot _scribe;
         private ChiselBot _chisel;
+        private PlaceBot _place;
         private HeatBot _heat;
+        private readonly Blower _blow = new Blower();
+        private MoldBot _mold;
+        private CrucibleBot _crucible;
+        private WhipBot _whip;
+        private HornCatBot _hornCat;
+        private TrebuchetBot _trebuchet;
         private ReEnterBot _reEnter;
 
         private readonly List<Line> _lines = new List<Line>();
@@ -53,7 +60,13 @@ namespace Khepri
             _pour = new PourBot(S);
             _scribe = new ScribeBot(S, Log);
             _chisel = new ChiselBot(S);
+            _place = new PlaceBot(S, Log);
             _heat = new HeatBot(S, Log);
+            _mold = new MoldBot(S, Log, _blow);
+            _crucible = new CrucibleBot(S, _blow);
+            _whip = new WhipBot(S, Log);
+            _hornCat = new HornCatBot(S, Log);
+            _trebuchet = new TrebuchetBot(S, Log);
             _reEnter = new ReEnterBot(S, Log);
             _ui.Rect = new Rect(S.WindowX, S.WindowY, 384f, 100f);
 
@@ -75,6 +88,9 @@ namespace Khepri
             if (actor == null)
             {
                 _run.Release();
+                _place.Idle();
+                _blow.Release();
+                _blow.Begin(null);
                 if (_uiMode) SetUiMode(false);
                 _lines.Add(Line.Info("Waiting", "your player hasn't spawned yet"));
             }
@@ -89,12 +105,21 @@ namespace Khepri
                 Add(_pour.Tick(m && S.Pour));
                 Add(_scribe.Tick(mode, m && S.Scribe));
                 Add(_chisel.Tick(actor, mode, m && S.Chisel));
+                Add(_place.Tick(actor, m && S.Place));
                 Add(_reEnter.Tick(actor, mode, m && S.ReEnter));
                 Add(_heat.Tick(actor, mode, m && S.Heat));
+                _blow.Begin(actor);
+                Add(_crucible.Tick(actor, mode, m && S.Crucible));   // the fire first: it gets the one mouth blow
+                Add(_mold.Tick(actor, mode, m && S.Mold));
+                _blow.End();
+                Add(_whip.Tick(actor, mode, m && S.Whip));
+                Add(_hornCat.Tick(actor, mode, m && S.Horn, m && S.Cat));
+                Add(_trebuchet.Tick(actor, mode, m && S.Trebuchet));
                 if (_lines.Count <= 1) _lines.Insert(0, Line.Info("Idle", "walk up to a station and press E - Khepri takes over"));
             }
 
             if (_dash != null) TickPlanner();
+            else { _place.GuideOff = true; _trebuchet.SetBudget(null); }
 
             if (Time.unscaledTime >= _nextPersist)
             {
@@ -119,6 +144,9 @@ namespace Khepri
         {
             _run?.Release();
             _scribe?.Release();
+            _place?.Dispose();
+            _blow.Release();
+            _mold?.Dispose();
             if (_uiMode) SetUiMode(false);
             _ui.Dispose();
             _dash?.Dispose();
@@ -142,7 +170,7 @@ namespace Khepri
                 if (g.planId != null) d.Add($"Plan: {g.title} · {Strategy.Short(g.planTotal)} ({g.planGrade}){(g.pinned ? " · your pick" : "")}");
                 if (p != null && p.tierLeft > 0) d.Add($"{p.tier} x{p.tierMult:0.##} · {Planner.Dur(p.tierLeft)} left");
                 if (g.next.Count > 1) d.Add("Then: " + g.next[1].title);
-                string title = a.title.Length > 38 ? a.title.Substring(0, 37).TrimEnd() + "…" : a.title;
+                string title = a.title.Length > 30 ? a.title.Substring(0, 29).TrimEnd() + "…" : a.title;
                 return new Line
                 {
                     Title = "Next: " + title,
@@ -197,12 +225,16 @@ namespace Khepri
                 snap.plan = Planner.Make(snap, S.PlannerGoal);
                 if (snap.ok && _data.Pyramid != null) snap.prestige = _feed.Tick(_data.Pyramid, snap, S.PlannerGoal, S.PlannerPlan, Log);
                 snap.guide = Strategy.Make(snap, S.PlannerGoal);
-            _guideLine = GuideLine(snap);
+                _guideLine = GuideLine(snap);
+                _place.SetPlan(snap.ok ? snap.prestige : null);
+                _trebuchet.SetBudget(snap.ok ? snap.prestige : null);
             }
             catch (Exception e)
             {
                 snap = new Snapshot { ok = false, why = "Read failed: " + e.Message };
                 _guideLine = null;
+                _place.SetPlan(null);
+                _trebuchet.SetBudget(null);
                 if (Time.unscaledTime > _nextReadError) { _nextReadError = Time.unscaledTime + 30f; Log("Planner read failed: " + e); }
             }
             snap.version = Version;
@@ -241,6 +273,7 @@ namespace Khepri
             Toggle(kb, S.PourKey, ref S.Pour, "Pour");
             Toggle(kb, S.ScribeKey, ref S.Scribe, "Scribe");
             Toggle(kb, S.ChiselKey, ref S.Chisel, "Chisel");
+            Toggle(kb, S.PlaceKey, ref S.Place, "Placing guard");
             if (Pressed(kb, S.OverlayKey))
             {
                 S.ShowOverlay = !S.ShowOverlay;

@@ -39,6 +39,35 @@ namespace Khepri
         public bool Chisel = true;
         public bool ChiselAutoPry = true;   // pry the loose brick out (costs coins)
 
+        // Placing by hand, steered by the followed plan
+        public bool Place = true;
+        public bool PlaceStrictInside = true; // inside a layer only the kinds the plan puts there, or a better kind it has no cell for (off: any brick not kept for an edge)
+
+        // Clay and molds (where you stand)
+        public bool Mold = true;
+        public bool MoldScoop = true;
+        public bool MoldPour = true;
+        public bool MoldCollect = true;
+        public bool MoldBlow = true;
+        public float MoldScoopMargin = 1.15f; // safety factor on the server's scoop allowance
+
+        // Crucible bellows by mouth
+        public bool Crucible = true;
+        public float CrucibleMargin = 0.04f; // hold the heat this far above white-hot
+
+        // Overseer Whip metronome
+        public bool Whip = true;
+        public float WhipLead = 0.4f;        // crack when the crew's boost has this many seconds left
+
+        // Pharaoh's Horn and Bastet
+        public bool Horn = true;
+        public bool Cat = true;
+        public float CatLead = 0.5f;         // pet when the purr has this many seconds left
+
+        // Trebuchet by hand
+        public bool Trebuchet = false;
+        public bool TrebuchetIgnoreHandMade = false;
+
         // Tea pour
         public bool Pour = true;
 
@@ -79,5 +108,6 @@ namespace Khepri
         public Key PourKey = Key.F11;
         public Key ScribeKey = Key.F3;
         public Key ChiselKey = Key.F2;
+        public Key PlaceKey = Key.None;
     }
 }

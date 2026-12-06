@@ -62,7 +62,7 @@ namespace Khepri
             string pin = args.Length > 6 && args[6] != "auto" ? args[6] : "";
 
             var q = new LabInput { goal = goal, pin = pin, rules = PrestigeRules.Defaults(), ratePerMin = rates, anyRatePerMin = rates.Max() };
-            var s = new Snapshot { ok = true, host = true, phase = "Building", version = "0.7.0", goal = goal, pin = pin, layerCount = 26, coinMult = 1, dryMult = 1, refineMult = 1 };
+            var s = new Snapshot { ok = true, host = true, phase = "Building", version = "0.9.0", goal = goal, pin = pin, layerCount = 26, coinMult = 1, dryMult = 1, refineMult = 1 };
             var owned = new Dictionary<string, int>();
             var carvings = new List<PrestigeCarving>();
             double active;
@@ -200,7 +200,7 @@ namespace Khepri
                 Console.WriteLine($"  {p.title} [{p.state}] {p.done}/{p.total}  ({p.range})");
                 foreach (GuideStep st in p.steps) Console.WriteLine($"     [{st.state,-6}] {st.title}  {st.have}/{st.need} {(st.price > 0 ? st.price + "c" : "")} {(st.at > 0 ? "@" + st.at : "")} {st.tag}");
             }
-            return 0;
+            return PlaceCheck.Run(v) == 0 ? 0 : 1;      // the placing guard's rules, on fixed cases and on this state's plan
         }
     }
 }

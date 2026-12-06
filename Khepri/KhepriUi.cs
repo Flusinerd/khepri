@@ -35,9 +35,10 @@ namespace Khepri
 
         private bool _init;
         private GUIStyle _window, _title, _tag, _tagWarn, _subtitle, _chipOn, _chipOff, _card, _cardTitle,
-                         _detail, _footer, _footerHot, _iconBtn, _barBg, _barFill;
+                         _detail, _section, _footer, _footerHot, _iconBtn, _barBg, _barFill;
         private Texture2D _white, _circle;
         private readonly List<Texture2D> _owned = new List<Texture2D>();
+        private readonly Icons _icons = new Icons();
 
         public void Draw(BotSettings s, List<Line> lines, Line guide, bool host, bool uiMode, bool interactive, Action<string> log)
         {
@@ -68,6 +69,8 @@ namespace Khepri
             GUILayout.Label(_host ? "HOST" : "CLIENT", _tag);
             if (!_s.Master) GUILayout.Label("PAUSED", _tagWarn);
             GUILayout.FlexibleSpace();
+            Chip(("All", Key(_s.MasterKey), () => _s.Master, v => _s.Master = v), 64f, 22f);
+            GUILayout.Space(6);
             if (Clickable(_s.Collapsed ? "+" : "–", _iconBtn, GUILayout.Width(24), GUILayout.Height(22)))
                 _s.Collapsed = !_s.Collapsed;
             GUILayout.EndHorizontal();
@@ -76,24 +79,33 @@ namespace Khepri
 
             if (!_s.Collapsed)
             {
-                ChipRow(
-                    ("All", Key(_s.MasterKey), () => _s.Master, v => _s.Master = v),
+                Section("Stations");
+                ChipGrid(
                     ("Run", Key(_s.RunningKey), () => _s.Running, v => _s.Running = v),
                     ("Weights", Key(_s.WeightsKey), () => _s.Weights, v => _s.Weights = v),
-                    ("Sift", Key(_s.SiftKey), () => _s.Sift, v => _s.Sift = v));
-                GUILayout.Space(4);
-                ChipRow(
+                    ("Sift", Key(_s.SiftKey), () => _s.Sift, v => _s.Sift = v),
                     ("Scrub", Key(_s.ScrubKey), () => _s.Scrub, v => _s.Scrub = v),
                     ("Pour", Key(_s.PourKey), () => _s.Pour, v => _s.Pour = v),
-                    ("Heat", null, () => _s.Heat, v => _s.Heat = v),
-                    ("Re-enter", null, () => _s.ReEnter, v => _s.ReEnter = v));
-                GUILayout.Space(4);
-                ChipRow(
                     ("Scribe", Key(_s.ScribeKey), () => _s.Scribe, v => _s.Scribe = v),
                     ("Chisel", Key(_s.ChiselKey), () => _s.Chisel, v => _s.Chisel = v),
+                    ("Re-enter", null, () => _s.ReEnter, v => _s.ReEnter = v));
+                Section("Around you");
+                ChipGrid(
+                    ("Molds", null, () => _s.Mold, v => _s.Mold = v),
+                    ("Blow", null, () => _s.MoldBlow, v => _s.MoldBlow = v),
+                    ("Crucible", null, () => _s.Crucible, v => _s.Crucible = v),
+                    ("Whip", null, () => _s.Whip, v => _s.Whip = v),
+                    ("Horn", null, () => _s.Horn, v => _s.Horn = v),
+                    ("Cat", null, () => _s.Cat, v => _s.Cat = v),
+                    ("Trebuchet", null, () => _s.Trebuchet, v => _s.Trebuchet = v),
+                    ("Heat", null, () => _s.Heat, v => _s.Heat = v));
+                Section("Building & tweaks");
+                ChipGrid(
+                    ("Plan place", Key(_s.PlaceKey), () => _s.Place, v => _s.Place = v),
+                    ("Strict", null, () => _s.PlaceStrictInside, v => _s.PlaceStrictInside = v),
                     ("Turbo", null, () => _s.ScrubTurbo, v => _s.ScrubTurbo = v),
                     ("Fast ramp", null, () => _s.FastRamp, v => _s.FastRamp = v));
-                GUILayout.Space(8);
+                GUILayout.Space(10);
             }
 
             foreach (Line line in _lines) Card(line);
@@ -111,24 +123,45 @@ namespace Khepri
             if (_interactive) GUI.DragWindow(new Rect(0, 0, 10000, 46));
         }
 
-        private void ChipRow(params (string label, string key, Func<bool> get, Action<bool> set)[] chips)
+        private const int Columns = 4;
+        private const float ChipGap = 4f;
+
+        /// <summary>A small gold caption over a group of chips.</summary>
+        private void Section(string title)
         {
-            GUILayout.BeginHorizontal();
-            const float gap = 4f;
-            float w = (Width - _window.padding.horizontal - gap * (chips.Length - 1)) / chips.Length;
-            for (int i = 0; i < chips.Length; i++)
+            GUILayout.Space(6);
+            GUILayout.Label(title.ToUpperInvariant(), _section);
+            GUILayout.Space(3);
+        }
+
+        /// <summary>Chips in fixed columns: a short last row keeps the same chip width instead of stretching.</summary>
+        private void ChipGrid(params (string label, string key, Func<bool> get, Action<bool> set)[] chips)
+        {
+            float w = (Width - _window.padding.horizontal - ChipGap * (Columns - 1)) / Columns;
+            for (int i = 0; i < chips.Length; i += Columns)
             {
-                var c = chips[i];
-                bool on = c.get();
-                string text = c.key == null ? c.label : $"{c.label}  <size=10><color=#{(on ? "B9DDBF" : Hex(Muted))}>{c.key}</color></size>";
-                if (Clickable(text, on ? _chipOn : _chipOff, GUILayout.Width(w), GUILayout.Height(24)))
+                if (i > 0) GUILayout.Space(ChipGap);
+                GUILayout.BeginHorizontal();
+                for (int j = i; j < Math.Min(i + Columns, chips.Length); j++)
                 {
-                    c.set(!on);
-                    _log($"{c.label} {(!on ? "ON" : "OFF")} (overlay)");
+                    if (j > i) GUILayout.Space(ChipGap);
+                    Chip(chips[j], w, 24f);
                 }
-                if (i < chips.Length - 1) GUILayout.Space(gap);
+                GUILayout.FlexibleSpace();
+                GUILayout.EndHorizontal();
             }
-            GUILayout.EndHorizontal();
+        }
+
+        private void Chip((string label, string key, Func<bool> get, Action<bool> set) c, float w, float h)
+        {
+            bool on = c.get();
+            string text = c.key == null ? c.label : $"{c.label} <size=10><color=#{(on ? "B9DDBF" : Hex(Muted))}>{c.key}</color></size>";
+            var content = new GUIContent(" " + text, _icons.Get(Icons.For(c.label), on ? Text : Muted));
+            if (Clickable(content, on ? _chipOn : _chipOff, GUILayout.Width(w), GUILayout.Height(h)))
+            {
+                c.set(!on);
+                _log($"{c.label} {(!on ? "ON" : "OFF")} (overlay)");
+            }
         }
 
         private void Card(Line line)
@@ -137,15 +170,20 @@ namespace Khepri
             GUILayout.BeginVertical(_card);
 
             GUILayout.BeginHorizontal();
-            Rect dot = GUILayoutUtility.GetRect(12, 18, GUILayout.Width(12), GUILayout.Height(18));
+            Texture2D icon = _icons.Get(Icons.For(line.Title), tone);
+            Rect dot = GUILayoutUtility.GetRect(18, 18, GUILayout.Width(18), GUILayout.Height(18));
             if (Event.current.type == EventType.Repaint)
             {
-                Color old = GUI.color;
-                GUI.color = tone;
-                GUI.DrawTexture(new Rect(dot.x + 1, dot.y + 5, 8, 8), _circle);
-                GUI.color = old;
+                if (icon != null) GUI.DrawTexture(new Rect(dot.x, dot.y + 1, 15, 15), icon);
+                else
+                {
+                    Color old = GUI.color;
+                    GUI.color = tone;
+                    GUI.DrawTexture(new Rect(dot.x + 3, dot.y + 5, 8, 8), _circle);
+                    GUI.color = old;
+                }
             }
-            GUILayout.Label(line.Title, _cardTitle);
+            GUILayout.Label(line.Title, _cardTitle, GUILayout.MaxWidth(Width - 150f));
             GUILayout.FlexibleSpace();
             GUILayout.Label($"<color=#{Hex(tone)}>{line.Tag ?? ToneWord(line.Tone)}</color>", _tag);
             GUILayout.EndHorizontal();
@@ -192,10 +230,12 @@ namespace Khepri
         }
 
         /// <summary>A button when the mouse is free; a plain label otherwise (so a locked cursor can't click it).</summary>
-        private bool Clickable(string text, GUIStyle style, params GUILayoutOption[] opts)
+        private bool Clickable(string text, GUIStyle style, params GUILayoutOption[] opts) => Clickable(new GUIContent(text), style, opts);
+
+        private bool Clickable(GUIContent content, GUIStyle style, params GUILayoutOption[] opts)
         {
-            if (_interactive) return GUILayout.Button(text, style, opts);
-            GUILayout.Label(text, style, opts);
+            if (_interactive) return GUILayout.Button(content, style, opts);
+            GUILayout.Label(content, style, opts);
             return false;
         }
 
@@ -273,6 +313,9 @@ namespace Khepri
             _card.normal.background = card;
 
             _cardTitle = Label(13, Text, FontStyle.Bold);
+            _cardTitle.clipping = TextClipping.Clip;
+            _section = Label(10, new Color(Gold.r, Gold.g, Gold.b, 0.75f), FontStyle.Bold);
+            _section.margin = new RectOffset(1, 0, 0, 0);
             _detail = Label(12, Muted, FontStyle.Normal);
             _detail.wordWrap = true;
             _detail.margin = new RectOffset(16, 0, 0, 0);
@@ -321,8 +364,9 @@ namespace Khepri
                 richText = true,
                 alignment = TextAnchor.MiddleCenter,
                 border = new RectOffset(8, 8, 8, 8),
-                padding = new RectOffset(4, 4, 2, 2),
-                margin = new RectOffset(0, 0, 0, 0)
+                padding = new RectOffset(4, 4, 5, 5),   // the icon scales to the height left inside: about 14 px
+                margin = new RectOffset(0, 0, 0, 0),
+                imagePosition = ImagePosition.ImageLeft
             };
             s.normal.background = bg; s.normal.textColor = text;
             s.hover.background = hover; s.hover.textColor = Text;
@@ -374,6 +418,7 @@ namespace Khepri
             foreach (Texture2D t in _owned)
                 if (t != null) UnityEngine.Object.Destroy(t);
             _owned.Clear();
+            _icons.Dispose();
             _init = false;
         }
     }

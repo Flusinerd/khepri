@@ -12,7 +12,7 @@ namespace Khepri
     {
         public const string Guid = "local.khepri";
         public const string Name = "Khepri";
-        public const string Version = "0.7.0";
+        public const string Version = "0.9.0";
 
         private readonly List<Action> _writeBack = new List<Action>();
 
@@ -54,6 +54,29 @@ namespace Khepri
             s.Chisel = Toggle("Chisel", "Enabled", true, "Strike perfect mallet blows when chiseling a brick out of the pyramid.", () => s.Chisel);
             s.ChiselAutoPry = B("Chisel", "AutoPry", true, "Pry the loose brick out automatically. This pays the price the game shows from your own coins, only if you carry enough.");
 
+            s.Place = Toggle("Place", "Enabled", true, "Plan-aware placing by hand: the aim skips cells nothing in your hands belongs in, and the brick the followed plan wants for the aimed cell goes in (right kind on the edge, friezes kept for edges). Needs the guide ([Planner] Enabled). Works as host and client.", () => s.Place);
+            s.PlaceStrictInside = Toggle("Place", "StrictInside", true, "Inside a layer, place only the brick kinds the plan puts there (a better brick the plan has no cell for anywhere still passes). Off: any brick goes inside unless the plan keeps it for an edge.", () => s.PlaceStrictInside);
+
+            s.Mold = Toggle("Mold", "Enabled", true, "Clay and mold helper where you stand (it never moves you): scoops at the pit with the pot out until it is full, pours into filling molds in reach, collects ready bricks while your stack has room, blows or fans on drying molds. Works as host and client.", () => s.Mold);
+            s.MoldScoop = B("Mold", "Scoop", true, "Scoop at a clay pit while the pot is out.");
+            s.MoldPour = B("Mold", "Pour", true, "Pour into molds that are filling.");
+            s.MoldCollect = B("Mold", "Collect", true, "Collect ready bricks while your stack has room.");
+            s.MoldBlow = Toggle("Mold", "Blow", true, "Blow on drying molds in reach (fan them, with the Hand Fan: as many as it reaches).", () => s.MoldBlow);
+            s.MoldScoopMargin = F("Mold", "ScoopMargin", 1.15f, "Safety factor on the server's scoop allowance (1.0 = right at it).");
+
+            s.Crucible = Toggle("Crucible", "Enabled", true, "Blow into a Goldsmith's Crucible in reach to hold it white-hot while it has chips or bricks (a quarter fewer chips per golden brick). Steps aside when Pot Bellows blow on it.", () => s.Crucible);
+            s.CrucibleMargin = F("Crucible", "Margin", 0.04f, "Hold the heat this far above white-hot (0.04 = 4 points).");
+
+            s.Whip = Toggle("Whip", "Enabled", true, "With the Overseer Whip in hand, crack it at each crew in reach as its +50% boost runs out, never often enough to start the protest.", () => s.Whip);
+            s.WhipLead = F("Whip", "Lead", 0.4f, "Crack when a crew's boost has this many seconds left.");
+
+            s.Horn = Toggle("Horn", "Enabled", true, "Sound Pharaoh's Horn when it has recovered and you stand by it.", () => s.Horn);
+            s.Cat = Toggle("Cat", "Enabled", true, "Pet Bastet whenever her purr runs out and you stand by her (never often enough to make her hiss).", () => s.Cat);
+            s.CatLead = F("Cat", "Lead", 0.5f, "Pet when the purr has this many seconds left.");
+
+            s.Trebuchet = Toggle("Trebuchet", "Enabled", false, "Launch a volley each time a loaded trebuchet you stand at (empty hands) is wound back. It picks its own cells, so it may not follow an edge plan; it stops before the guide's Hand-Made budget runs out.", () => s.Trebuchet);
+            s.TrebuchetIgnoreHandMade = B("Trebuchet", "IgnoreHandMade", false, "Keep firing when the Hand-Made budget is used up or unknown (the guide off).");
+
             s.Pour = Toggle("Pour", "Enabled", true, "Pour the tea mix to the target ratio and fill line.", () => s.Pour);
 
             s.Heat = Toggle("Heat", "Enabled", true, "Drink / lie down when hot and a jar or lounger is in reach.", () => s.Heat);
@@ -89,6 +112,7 @@ namespace Khepri
             s.PourKey = K("TogglePour", Key.F11);
             s.ScribeKey = K("ToggleScribe", Key.F3);
             s.ChiselKey = K("ToggleChisel", Key.F2);
+            s.PlaceKey = K("TogglePlace", Key.None, "Plan-aware placing on/off. None = no hotkey (use the chip in the window).");
 
             s.Persist = () => { foreach (Action a in _writeBack) a(); };
 

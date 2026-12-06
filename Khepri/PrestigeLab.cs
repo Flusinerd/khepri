@@ -57,6 +57,7 @@ namespace Khepri
         public int ringNow;                         // the kind its new edge bricks go in as (lower while the plan's kind is locked)
         public int ringLater;                       // swaps that have to wait until the plan's kind (or a carving) can be made
         public int[] inner = new int[4];            // inside bricks to place, by kind
+        public int innerCarve;                      // of those: bricks the plan wants carved before they go in
     }
 
     internal sealed class TierView { public string title; public double mult, endsAtHours = -1, left = -1; public bool now; }

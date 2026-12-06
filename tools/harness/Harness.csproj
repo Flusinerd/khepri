@@ -16,8 +16,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Include="Program.cs" />
-    <Compile Include="$(Khepri)\PrestigeLab.cs;$(Khepri)\PrestigeLab.Plans.cs;$(Khepri)\Strategy.cs;$(Khepri)\Snapshot.cs;$(Khepri)\Planner.cs" />
+    <Compile Include="Program.cs;PlaceCheck.cs" />
+    <Compile Include="$(Khepri)\PrestigeLab.cs;$(Khepri)\PrestigeLab.Plans.cs;$(Khepri)\Strategy.cs;$(Khepri)\Snapshot.cs;$(Khepri)\Planner.cs;$(Khepri)\PlaceRules.cs" />
     <Reference Include="$(ManagedDir)\Assembly-CSharp.dll" Private="false" />
     <Reference Include="$(ManagedDir)\UnityEngine.CoreModule.dll" Private="false" />
     <Reference Include="$(ManagedDir)\Newtonsoft.Json.dll" Private="true" />
