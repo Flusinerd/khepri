@@ -12,7 +12,7 @@ namespace Khepri
     {
         public const string Guid = "local.khepri";
         public const string Name = "Khepri";
-        public const string Version = "0.9.0";
+        public const string Version = "0.9.1";
 
         private readonly List<Action> _writeBack = new List<Action>();
 
