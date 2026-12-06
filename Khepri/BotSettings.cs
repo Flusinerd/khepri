@@ -41,7 +41,19 @@ namespace Khepri
 
         // Placing by hand, steered by the followed plan
         public bool Place = true;
-        public bool PlaceStrictInside = true; // inside a layer only the kinds the plan puts there, or a better kind it has no cell for (off: any brick not kept for an edge)
+        public bool PlaceFriezeOnly = false;  // a frieze edge takes only friezes (off: friezes first, the plan's kind without one passes)
+        public bool PlaceStrictInside = true; // inside a layer no better brick the plan needs elsewhere; plainer ones pass (off: any brick not kept for an edge)
+
+        // Edge: the slack the server leaves (it checks a cap, not how you got there)
+        public bool EdgePlace = true;        // place by hand, from the trolley and move store bricks at EdgePlaceInterval
+        public float EdgePlaceInterval = 0.04f;
+        public bool EdgeSift = true;         // report the whole batch while sifting: the server washes up to its cap
+        public bool EdgeXp = true;           // ask for more XP while training: the server grants up to its cap
+        public bool EdgeChisel = true;       // perfect blows without the charge, pry at the server's floor
+        public bool EdgeBlow = true;         // blow (or fan) on every drying mold in range, not one (or the fan's count)
+        public bool EdgeTea = true;          // brews go in at 100% quality, without the pour game
+        public bool EdgeNoFaint = true;      // always tell the server you are busy: it never starts a faint
+        public bool EdgeScoop = true;        // scoop margin 1.03 over the server's allowance instead of Mold.ScoopMargin
 
         // Clay and molds (where you stand)
         public bool Mold = true;

@@ -93,6 +93,7 @@ namespace Khepri
                 ChipGrid(
                     ("Molds", null, () => _s.Mold, v => _s.Mold = v),
                     ("Blow", null, () => _s.MoldBlow, v => _s.MoldBlow = v),
+                    ("Pick up", null, () => _s.MoldCollect, v => _s.MoldCollect = v),
                     ("Crucible", null, () => _s.Crucible, v => _s.Crucible = v),
                     ("Whip", null, () => _s.Whip, v => _s.Whip = v),
                     ("Horn", null, () => _s.Horn, v => _s.Horn = v),
@@ -103,8 +104,19 @@ namespace Khepri
                 ChipGrid(
                     ("Plan place", Key(_s.PlaceKey), () => _s.Place, v => _s.Place = v),
                     ("Strict", null, () => _s.PlaceStrictInside, v => _s.PlaceStrictInside = v),
+                    ("Friezes only", null, () => _s.PlaceFriezeOnly, v => _s.PlaceFriezeOnly = v),
                     ("Turbo", null, () => _s.ScrubTurbo, v => _s.ScrubTurbo = v),
                     ("Fast ramp", null, () => _s.FastRamp, v => _s.FastRamp = v));
+                Section("Server's slack");
+                ChipGrid(
+                    ("Fast place", null, () => _s.EdgePlace, v => _s.EdgePlace = v),
+                    ("Sift cap", null, () => _s.EdgeSift, v => _s.EdgeSift = v),
+                    ("XP cap", null, () => _s.EdgeXp, v => _s.EdgeXp = v),
+                    ("Fast chisel", null, () => _s.EdgeChisel, v => _s.EdgeChisel = v),
+                    ("Blow all", null, () => _s.EdgeBlow, v => _s.EdgeBlow = v),
+                    ("Perfect tea", null, () => _s.EdgeTea, v => _s.EdgeTea = v),
+                    ("No faint", null, () => _s.EdgeNoFaint, v => _s.EdgeNoFaint = v),
+                    ("Fast scoop", null, () => _s.EdgeScoop, v => _s.EdgeScoop = v));
                 GUILayout.Space(10);
             }
 

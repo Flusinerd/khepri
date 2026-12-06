@@ -35,17 +35,18 @@ namespace Khepri
         public string title;
         public bool canCarve;
         public bool strictInside = true;
+        public bool friezeOnly;             // a frieze edge takes nothing but friezes (off: friezes first, the plan's kind without one passes)
         public int friezeKind = -1;         // frieze bricks of this kind or better are kept for an edge (-1 = no edge wants friezes)
         public int usedMask;                // kinds the plan has a cell for somewhere, one bit per kind
         public int bestNow = 3;             // the best kind the crew can make right now
         public LayerWant[] layers;          // by layer index; null = the plan asks nothing more of that layer
 
         /// <summary>Null while there is no plan to follow.</summary>
-        public static PlacePlan From(PrestigeView pv, bool strictInside)
+        public static PlacePlan From(PrestigeView pv, bool strictInside, bool friezeOnly = false)
         {
             Scenario best = pv != null && pv.ready ? pv.scenarios.FirstOrDefault(x => x.best) : null;
             if (best == null || best.jobs == null || pv.layers <= 0) return null;
-            var p = new PlacePlan { title = best.title, canCarve = pv.canCarve, strictInside = strictInside, layers = new LayerWant[pv.layers] };
+            var p = new PlacePlan { title = best.title, canCarve = pv.canCarve, strictInside = strictInside, friezeOnly = friezeOnly, layers = new LayerWant[pv.layers] };
             if (pv.canMake != null && pv.canMake.Length >= 4)
                 while (p.bestNow > 0 && !pv.canMake[p.bestNow]) p.bestNow--;
             foreach (LayerJob j in best.jobs)
@@ -84,7 +85,9 @@ namespace Khepri
                 int min = zone == Zone.Hole ? w.holeMin : w.ringMin;
                 if (min < 0) return 10 + b.kind;
                 if (b.kind < min) return 0;
-                if (w.ringFrieze && canCarve && !b.frieze) return 0;            // the edge is all friezes
+                // The edge is all friezes in the end. Friezes only: nothing else goes on. Otherwise a brick of the
+                // plan's kind without one still fills the hole (it is recut later); a frieze in the hands goes first.
+                if (w.ringFrieze && canCarve && !b.frieze && friezeOnly) return 0;
                 // The kind the plan names first: no gold where polished is asked while something closer is in the hands.
                 int score = 100 - 10 * (b.kind - min);
                 if (b.frieze) score += 5; else if (b.carved) score += 2;       // a carving pays more on the edge than inside
@@ -94,7 +97,9 @@ namespace Khepri
             if (Reserved(b)) return 0;                                          // kept for an edge
             if (w.innerMask == 0) return 10 + b.kind;
             bool listed = (w.innerMask & (1 << b.kind)) != 0;
-            if (!listed && strictInside && !Spare(w, b) && !BestThereIs(w, b)) return 0;
+            // A plainer brick than the plan asks for always goes in: the layer gets done, a planned brick in the hands
+            // still wins. Strict only keeps back better bricks the plan has a cell for elsewhere.
+            if (!listed && strictInside && !Plainer(w, b) && !Spare(w, b)) return 0;
             int s = listed ? 100 : 40 + b.kind;
             if (w.innerCarved == b.carved) s += 5;                              // carved inside only where the plan carves it
             return s;
@@ -103,12 +108,8 @@ namespace Khepri
         /// <summary>A better brick than this inside asks for, of a kind the plan has no cell for anywhere: no reason to keep it.</summary>
         private bool Spare(LayerWant w, HeldBrick b) => (usedMask & (1 << b.kind)) == 0 && (1 << b.kind) > w.innerMask;
 
-        /// <summary>
-        /// The plan fills this inside with kinds nobody can make yet (it counts on a station that is not bought): the
-        /// best brick there is passes instead of stalling the layer. Edges stay strict, a wrong brick there has to be
-        /// chiselled out again.
-        /// </summary>
-        private bool BestThereIs(LayerWant w, HeldBrick b) => b.kind >= bestNow && (w.innerMask & ((1 << (bestNow + 1)) - 1)) == 0;
+        /// <summary>Plainer than every kind the plan puts inside this layer.</summary>
+        private static bool Plainer(LayerWant w, HeldBrick b) => (w.innerMask & ((1 << (b.kind + 1)) - 1)) == 0;
 
         /// <summary>A frieze brick the plan needs on an edge: it does not go inside.</summary>
         private bool Reserved(HeldBrick b) => b.frieze && friezeKind >= 0 && b.kind >= friezeKind;
@@ -122,8 +123,9 @@ namespace Khepri
             {
                 int min = zone == Zone.Hole ? w.holeMin : w.ringMin;
                 if (min < 0) return "any brick";
-                string frieze = w.ringFrieze && canCarve ? " frieze" : "";
+                string frieze = w.ringFrieze && canCarve && friezeOnly ? " frieze" : "";
                 string edge = min >= 3 ? $"golden{frieze} bricks" : $"{Kind[min]}{frieze} bricks or better";
+                if (w.ringFrieze && canCarve && !friezeOnly) edge += ", friezes first";
                 return min > bestNow ? edge + " (cannot be made yet)" : edge;
             }
             if (w.innerMask == 0) return "any brick";
@@ -131,7 +133,7 @@ namespace Khepri
             for (int k = 3; k >= 0; k--) if ((w.innerMask & (1 << k)) != 0) kinds.Add(Kind[k]);
             string list = string.Join(" or ", kinds) + " bricks";
             if (!strictInside) list += " (others pass)";
-            else if ((w.innerMask & ((1 << (bestNow + 1)) - 1)) == 0) list += $" ({Kind[bestNow]} passes until they can be made)";
+            else if ((w.innerMask & 1) == 0) list += " (plainer ones pass)";
             return friezeKind >= 0 ? list + ", no friezes" : list;
         }
 

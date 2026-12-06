@@ -45,6 +45,7 @@ namespace Khepri
                 case "Re-enter": return "reenter";
                 case "Molds": return "molds";
                 case "Blow": return "blow";
+                case "Pick up": return "pickup";
                 case "Crucible": return "crucible";
                 case "Whip": return "whip";
                 case "Horn": case "Horn & cat": return "horn";
@@ -53,7 +54,16 @@ namespace Khepri
                 case "Heat": return "heat";
                 case "Plan place": case "Placing": return "place";
                 case "Strict": return "strict";
+                case "Friezes only": return "scribe";
                 case "Fast ramp": return "fastramp";
+                case "Fast place": return "turbo";
+                case "Sift cap": return "sift";
+                case "XP cap": return "weights";
+                case "Fast chisel": return "chisel";
+                case "Blow all": return "blow";
+                case "Perfect tea": return "pour";
+                case "No faint": return "heat";
+                case "Fast scoop": return "molds";
                 default: return null;
             }
         }
@@ -187,6 +197,7 @@ namespace Khepri
             ["reenter"] = c => c.A(16, 16, 10, -90, 180, 3.2f).T(0.5f, 17, 11.5f, 17, 6, 9),
             ["molds"] = c => c.R(3, 6, 15, 14.5f, 1.5f).R(17, 6, 29, 14.5f, 1.5f).R(3, 17, 8, 25.5f, 1.5f).R(10, 17, 22, 25.5f, 1.5f).R(24, 17, 29, 25.5f, 1.5f),
             ["blow"] = c => c.L(3, 11, 20, 11, 3).A(20, 7, 4, -170, 90, 3).L(3, 18, 26, 18, 3).L(3, 25, 16, 25, 3).A(16, 29, 4, -90, 170, 3),
+            ["pickup"] = c => c.R(5, 20, 27, 29, 1.5f).L(16, 17, 16, 9, 3.5f).T(16, 2, 9, 10.5f, 23, 10.5f),
             ["crucible"] = c => c.D(16, 21, 8).T(8, 20.5f, 24, 20.5f, 17, 2).T(9, 18, 15, 18, 9, 8),
             ["whip"] = c => c.L(3, 29, 10, 22, 4.5f).A(20, 22, 10, 180, 300, 2.6f).L(25, 13.3f, 29.5f, 17, 2),
             ["horn"] = c => c.L(2.5f, 16, 9, 16, 3.5f).T(6, 16, 27, 5, 27, 27).R(26, 4.5f, 30, 27.5f, 1.2f).D(4, 16, 2.6f),

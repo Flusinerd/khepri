@@ -22,9 +22,9 @@ Everything runs on your own client through the game's own input paths (the mini-
 | **Gold sifting** | F9 | Uses the game's auto-perfect hook, which presses only within half the perfect window of each peak. Takes the gold chips when the bowl blocks washing. If your hands are full, it says so and backs off. |
 | **Polishing stone** | F10 | Scrubs at a pace the stone accepts (the server rejects faster scrubs). Puts mud bricks from your hands on the stone and takes polished bricks when the pile is full and your hands are empty. **Turbo scrub** (chip, off by default) sends at the server's accepted pace instead of the game client's, about 1.67× faster with the default `TurboMargin` 1.2 (1.0 = 2×). Moving the mouse faster doesn't help: the game finishes at most one brick per stone interval. |
 | **Scribe's Bench** | F3 | Traces the glyph on the brick, including a frieze's top and bottom lines, with the chisel that matches each guide stroke, then presses Finish. It keeps going while there are bricks in the in-tray. The server scores the carving itself, so it works as host or client. `Scribe.Noise` adds hand wobble. It never finishes a drawing you started yourself. The archive allows 6 carvings a minute per player (burst of 3). As a client Khepri waits for that, with a countdown. As host `Scribe.HostNoLimit` (on by default) lifts the limit while Khepri scribes and restores it when you leave. |
-| **Chisel** | F2 | When you chisel a brick out of the pyramid, strikes every mallet blow in the perfect centre at the pace the server accepts. Once the brick is loose it pries it out, paying the price the game shows from your own coins, and only if you carry enough. `Chisel.AutoPry = false` leaves the paid pry to you. |
+| **Chisel** | F2 | When you chisel a brick out of the pyramid, strikes every mallet blow perfect (with **Fast chisel**, without charging it; see *Server's slack*). Once the brick is loose it pries it out, paying the price the game shows from your own coins, and only if you carry enough. `Chisel.AutoPry = false` leaves the paid pry to you. |
 | **Place by plan** | chip | While you place bricks by hand, the plan the guide follows decides what goes where. The aim skips cells nothing in your hands belongs in, and the brick the plan wants for the aimed cell goes in, whatever is on top of your stack. A card names what the aimed cell takes, or why Khepri holds back. See *Placing by plan* below. |
-| **Molds** | chip | Where you stand, never moving you: at a clay pit with the pot out it scoops at the pace the server accepts until the pot is full. Near molds it pours into each filling mold in reach, collects ready bricks while your stack has room, and (with **Blow**) blows on the drying mold closest to ready, or fans as many as the Hand Fan reaches, closest to ready first. It steps aside while you do it by hand. See *World helpers* below. |
+| **Molds** | chip | Where you stand, never moving you: at a clay pit with the pot out it scoops at the pace the server accepts until the pot is full. Near molds it pours into each filling mold in reach, collects ready bricks while your stack has room (switch that off with the **Pick up** chip), and (with **Blow**) blows on the drying mold closest to ready, or fans as many as the Hand Fan reaches, closest to ready first. It steps aside while you do it by hand. See *World helpers* below. |
 | **Crucible** | chip | Standing within blowing range of a Goldsmith's Crucible that has chips or bricks, blows into its fire to hold it just above white-hot (a quarter fewer chips per golden brick). It leaves the crucible to Pot Bellows that blow on it. Without the Hand Fan the crucible gets your one mouth blow before any mold. |
 | **Whip** | chip | With the Overseer Whip in hand, cracks it at each Shabti crew in reach as its +50% boost runs out. That is one crack per boost, at most 3 in the 14 s window where 5 start a protest; Khepri also counts its own cracks to stay under. |
 | **Horn** / **Cat** | chips | Standing by Pharaoh's Horn, sounds it as soon as the Pharaoh has recovered. Standing by Bastet, pets her when her purr runs out, never more than once in 7 s, so she never hisses. |
@@ -40,22 +40,40 @@ You still walk to the station and press E yourself (and bring clay or bricks). T
 
 You carry a mixed stack to the pyramid and hold the place button as always. Khepri reads the plan the guide follows (the goal's pick, or the one you chose with **Follow**) and steers two things on your own client: which cell the aim settles on, and which of your bricks goes into it.
 
-- **Edges** take the kind the plan lays there, or better. Where the plan carves the edge, only frieze bricks go on it once carving is unlocked. A chiselled hole takes what the plan swaps in.
-- **Inside** takes the kinds the plan puts inside that layer. Frieze bricks the plan needs for an edge stay out of the inside.
+- **Edges** take the kind the plan lays there, or better. Where the plan carves the edge, a frieze brick goes first once carving is unlocked; without one in your hands a brick of the plan's kind still goes in (it is recut later). **Friezes only** (chip, off by default) keeps everything but friezes off such an edge. A chiselled hole takes what the plan swaps in.
+- **Inside** takes the kinds the plan puts inside that layer, and any plainer brick: plain bricks still go inside a layer the plan fills with polished, so the layer gets done. Frieze bricks the plan needs for an edge stay out of the inside.
 - With several bricks that fit, the one closest to the plan goes first: no gold where the plan asks for polished while you also carry polished.
 - **Gloves**: a click spreads only to as many neighbouring cells as its bricks fit, and places a single brick otherwise.
 - If nothing you carry belongs in the cells in front of you, nothing is placed and the card says what they take.
+- **Trolley**: the trolley always places its best brick, and nobody can pick another one. So the aim skips cells that brick does not belong in, and the card names the trolley's next brick.
 - The capstone is never held back.
 
-Two exceptions keep the inside from stalling while **Strict inside** (chip, on by default) is on: a better brick of a kind the plan has no cell for anywhere passes, and when the plan counts on a kind nobody can make yet, the best brick that can be made passes. Edges get no such exception, because a wrong edge brick has to be chiselled out again; the card says when the edge's kind cannot be made yet. With **Strict inside** off, any brick goes inside unless the plan keeps it for an edge.
+**Strict inside** (chip, on by default) keeps better bricks out of an inside when the plan needs them elsewhere: no gold inside a polished layer while gold edges are still to come. A better brick of a kind the plan has no cell for anywhere passes. Edges get no such exception, because a wrong edge brick has to be chiselled out again; the card says when the edge's kind cannot be made yet. With **Strict inside** off, any brick goes inside unless the plan keeps it for an edge.
 
 What it does not do:
 
 - It needs the guide (`Planner.Enabled`). Without a plan, bricks go where you aim. The rules follow the guide's last calculation, which is a few seconds behind the bricks you place.
-- It steers bricks from your own hands only: not a trolley's load, and nothing that workers or pigeons place.
+- It steers your own hands and the trolley you push, but nothing that workers or pigeons place.
 - If another player fills the cell you aimed at first, the server puts your brick into the nearest free cell. Khepri cannot steer that.
 
-It changes only what your client asks for; the server checks range and the cell as always, so it works the same as host or client. It is the first feature that patches game code: two hooks (HarmonyX, which ships with BepInEx) on the game's own aim and place routines, added the first time the feature is on. If a game update moves those routines, Khepri logs it and bricks go where you aim. An error inside a hook switches the feature off until the next start. `Hotkeys.TogglePlace` gives it a key (none by default).
+It changes only what your client asks for; the server checks range and the cell as always, so it works the same as host or client. It is the first feature that patches game code: hooks (HarmonyX, which ships with BepInEx) on the game's own aim and place routines, added the first time the feature is on. If a game update moves those routines, Khepri logs it and bricks go where you aim. An error inside a hook switches the feature off until the next start. `Hotkeys.TogglePlace` gives it a key (none by default).
+
+## Server's slack
+
+The server checks some things only against a cap, not how you got there. Khepri uses that slack, through the game's own requests from your own player, so it works the same as host or client. Each part is a chip under **Server's slack** (all on by default) and an `[Edge]` setting.
+
+| Chip | What the server checks | What Khepri does |
+|---|---|---|
+| **Fast place** | Range, the cell and that you hold a brick. The place interval (8 a second) exists only on the client. | Placing by hand, placing from the trolley, and moving bricks in and out of the trolley and stores repeat every `Edge.PlaceInterval` (0.04 s). Gloves still place only as many bricks as the server allows. |
+| **Sift cap** | The tray reports how much it washed; the server accepts up to the fever rate x1.3. | While Khepri sifts, it reports the whole batch and the server washes as much as its cap allows: about 60% more than perfect panning outside a fever, 30% more in one. The bowl still has to be emptied. |
+| **XP cap** | Training stations report their XP; the server accepts up to x1.35 the station's best rate. | While you train (treadmill, Mud Wheel, weights, sift seat), Khepri asks for more and the server grants its cap: 35% more than perfect play. On the treadmill the cap still follows the belt's ramp (see **Fast ramp**). |
+| **Blow all** | Only that each mold is in range. One mold by mouth, and the Hand Fan's 6 or 8, are the client's limits. | The mold helper blows (or fans) on every drying mold in range at once, and on the crucible at the same time. |
+| **Perfect tea** | The pour game is scored on the client; the server takes the number. | Brews go in at 100% quality (boost x1.25, lasting x1.3) without the pour game. |
+| **No faint** | The client says whether you are busy (on a station, climbing); the server only starts a faint when you are not. | Khepri always says busy. You still turn woozy when hot, and the server cools you down after a while. |
+| **Fast scoop** | One scoop per 0.8 of the scoop interval. | The mold helper scoops with a margin of 1.03 over that instead of `Mold.ScoopMargin` (1.15): about 12% faster. |
+| **Fast chisel** | The server takes each blow's grade as sent and only spaces blows (0.22 s); the pry must wait 0.55 s a joint. | Each perfect blow is struck as soon as the next one is allowed, without charging it, and the pry starts once the minimum time is up: about 30% faster. |
+
+Polishing at the server's pace is the older **Turbo** chip (one scrub per half interval). Scribing has no such slack: the server scores the drawing itself and limits carvings per connection (6 a minute). Only the host can lift that (**Scribe**, `Scribe.HostNoLimit`).
 
 ## Guide (second monitor)
 
@@ -120,7 +138,7 @@ You need BepInEx 5 (x64) in the game folder (5.4.23.6 is what Khepri is tested w
 
 Each step is the game's own call for that key: scoop, pour and collect (`DoScoop`, `DoPour`, `DoCollect`, pointed at the mold in reach for that one call), the blow heartbeat you send while holding RMB, the whip's crack, the horn's E tap, and `UseStation` for Bastet and the trebuchet. The server applies its usual range, phase, cooldown and rate checks, so they work the same as host or client. Blowing keeps the game's limits (one target with your mouth; the Hand Fan's count and range), but it doesn't need you to face the mold. If a game update renames one of these calls, the card says so and that helper stays off.
 
-Tuning in the config: `Mold.Scoop/Pour/Collect` (each part on its own), `Mold.ScoopMargin` (safety factor on the server's scoop allowance, 1.15), `Crucible.Margin` (how far above white-hot to hold, 0.04), `Whip.Lead` and `Cat.Lead` (seconds of boost or purr left when Khepri renews it).
+Tuning in the config: `Mold.Scoop/Pour` (each part on its own; `Mold.Collect` is the **Pick up** chip), `Mold.ScoopMargin` (safety factor on the server's scoop allowance, 1.15), `Crucible.Margin` (how far above white-hot to hold, 0.04), `Whip.Lead` and `Cat.Lead` (seconds of boost or purr left when Khepri renews it).
 
 ## Settings
 

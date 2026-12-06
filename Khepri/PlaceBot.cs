@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using Pyramid.Build;
 using Pyramid.Engrave;
+using Pyramid.Logistics;
 using Pyramid.Player;
 using Pyramid.World;
 using UnityEngine;
@@ -16,7 +17,9 @@ namespace Khepri
     /// Plan-aware placing. You still walk up and hold the place button; Khepri steers what that does:
     ///  - the aim skips cells that nothing in your hands belongs in (wrong kind for the edge, no frieze, ...),
     ///  - the brick the followed plan wants for the aimed cell is put on top of your stack before it goes in,
-    ///  - with gloves, a click only spreads to neighbouring cells its bricks fit; otherwise it places one.
+    ///  - with gloves, a click only spreads to neighbouring cells its bricks fit; otherwise it places one,
+    ///  - pushing a trolley, the aim skips cells its next brick does not belong in (the trolley always places its
+    ///    best brick, nobody can pick another).
     /// It only changes which cell and which brick your own client asks for: the server checks the request as
     /// always, so it works the same as host or client. Without a plan from the guide it does nothing.
     /// </summary>
@@ -28,6 +31,7 @@ namespace Khepri
         private static readonly FieldInfo FWheel = typeof(PlayerActions).GetField("wheelSetsPlaceCount", Inst);
         private static readonly FieldInfo FNet = typeof(PlayerActions).GetField("netTuning", Inst);
         private static readonly PropertyInfo PSpread = typeof(PlayerActions).GetProperty("MultiPlaceSpread", Inst);
+        private static readonly MethodInfo MNextEngraving = typeof(Trolley).GetMethod("NextEngravingOf", Inst);
         private static FieldInfo _fTolerance;
 
         private static PlaceBot _inst;      // the patches are static: they reach the bot through this
@@ -39,7 +43,7 @@ namespace Khepri
 
         // ---- the plan
         private PrestigeView _view;
-        private bool _strict;
+        private bool _strict, _friezeOnly;
         private PlacePlan _plan;
         public bool GuideOff;               // the guide is switched off in the config: there never is a plan
 
@@ -66,6 +70,14 @@ namespace Khepri
         private int _blockedCell = -1, _blockedFrame = -100;
         private float _blockedScore;
 
+        // ---- the trolley: its own cell filter, and the brick it places next
+        private readonly Func<int, bool> _trolleyFilter;
+        private Func<int, bool> _trolleyExclude;
+        private Trolley _trolley;
+        private HeldBrick _trolleyBrick;
+        private bool _aimTrolley, _inTrolleyFind;
+        private int _trolleyFrame = -100, _trolleyCell = -1, _trolleyCellFrame = -100;
+
         private readonly List<int> _extraCells = new List<int>();
         private readonly int[] _uncarved = new int[4];
         private int _skippedCell = -1;
@@ -80,6 +92,7 @@ namespace Khepri
             S = s;
             _log = log;
             _filter = Excluded;
+            _trolleyFilter = TrolleyExcluded;
             _inst = this;
         }
 
@@ -88,10 +101,11 @@ namespace Khepri
         /// <summary>Called with every snapshot: the view the guide scored last (null = none).</summary>
         public void SetPlan(PrestigeView pv)
         {
-            if (ReferenceEquals(pv, _view) && _strict == S.PlaceStrictInside) return;
+            if (ReferenceEquals(pv, _view) && _strict == S.PlaceStrictInside && _friezeOnly == S.PlaceFriezeOnly) return;
             _view = pv;
             _strict = S.PlaceStrictInside;
-            _plan = PlacePlan.From(pv, _strict);
+            _friezeOnly = S.PlaceFriezeOnly;
+            _plan = PlacePlan.From(pv, _strict, _friezeOnly);
             _stamp++;
         }
 
@@ -105,6 +119,7 @@ namespace Khepri
 
             PlayerCarry carry = actor.Carry;
             PyramidState pyr = actor.Ctx != null ? actor.Ctx.Pyramid : null;
+            if (pyr != null && _trolley != null && Time.frameCount - _trolleyFrame <= 2) return TrolleyCard(pyr, on);
             if (carry == null || pyr == null || carry.Hands != HandsKind.Bricks) return null;
 
             int aim = PlayerActions.LocalPlaceCell;
@@ -142,6 +157,26 @@ namespace Khepri
                 return Line.Warn("Placing", $"holding back: the {PlacePlan.ZoneName(zone)} of layer {layer + 1} takes {_plan.Wants(layer, zone)}, you carry {Carried()}\nplan: {_plan.title}");
             }
             return null;
+        }
+
+        /// <summary>The card while placing from a trolley: what its next brick is, and where it is held back.</summary>
+        private Line TrolleyCard(PyramidState pyr, bool on)
+        {
+            if (_trolley.DisplayCount <= 0) return null;
+            int aim = Time.frameCount - _trolleyCellFrame <= 2 ? _trolleyCell : -1;
+            bool blocked = Time.frameCount - _blockedFrame <= 2;
+            if (aim < 0 && !blocked) return null;
+            if (!on) return Line.Off("Placing");
+            if (_patchFailed) return Line.Warn("Placing", "could not hook the game's placing (new game version?): bricks go where you aim");
+            if (_plan == null || !EnsureLayout(pyr)) return null;
+            string brick = PlacePlan.Describe(_trolleyBrick);
+            if (aim >= 0 && aim < _cellLayer.Length && !pyr.IsCapstone(aim))
+                return Line.Active("Placing", $"trolley · layer {_cellLayer[aim] + 1} {PlacePlan.ZoneName(ZoneOf(pyr, aim))} · {brick} brick\nplan: {_plan.title}");
+            int cell = _blockedCell;
+            if (!blocked || cell < 0 || cell >= _cellLayer.Length) return null;
+            int layer = _cellLayer[cell];
+            Zone zone = ZoneOf(pyr, cell);
+            return Line.Warn("Placing", $"holding back: the {PlacePlan.ZoneName(zone)} of layer {layer + 1} takes {_plan.Wants(layer, zone)}, the trolley's next brick is {brick}\nplan: {_plan.title}");
         }
 
         /// <summary>The local player is gone (menu, loading): nothing to guard.</summary>
@@ -255,9 +290,15 @@ namespace Khepri
 
         private void BeforeFind(PlayerActions actor, Vector3 eye, Vector3 dir, float cone, float range, ref Func<int, bool> exclude)
         {
-            if (exclude != null) return;                 // a trolley aims with its own filter: its load is not the hands'
+            _inTrolleyFind = false;
+            if (exclude != null)
+            {
+                BeforeTrolleyFind(actor, eye, dir, cone, range, ref exclude);
+                return;
+            }
             if (!Guarding(actor, out PyramidState pyr, out PlayerCarry carry)) return;
             if (_handsFrame != Time.frameCount) ReadHands(carry);
+            _aimTrolley = false;
             _aimPyramid = pyr;
             _aimEye = eye;
             _aimDir = dir;
@@ -267,11 +308,51 @@ namespace Khepri
             exclude = _filter;
         }
 
+        /// <summary>
+        /// A trolley aims with its own filter (cells under its body). Ours is added to it: the trolley places its best
+        /// brick, so a cell is skipped when that brick does not belong there.
+        /// </summary>
+        private void BeforeTrolleyFind(PlayerActions actor, Vector3 eye, Vector3 dir, float cone, float range, ref Func<int, bool> exclude)
+        {
+            if (!(exclude.Target is Trolley t) || !_on || _plan == null || !ReferenceEquals(actor, _actor)) return;
+            PyramidState pyr = actor.Ctx != null ? actor.Ctx.Pyramid : null;
+            if (pyr == null || !EnsureLayout(pyr)) return;
+            _trolley = t;
+            _trolleyFrame = Time.frameCount;
+            if (t.DisplayCount <= 0) return;                // empty: the game only shows where it would go
+            BrickKind kind = t.DisplayStack.BestKind;
+            ushort engraving = 0;
+            if (MNextEngraving != null) engraving = (ushort)MNextEngraving.Invoke(t, new object[] { kind });
+            _trolleyBrick = new HeldBrick { kind = Mathf.Clamp((int)kind, 0, 3), carved = engraving != 0, frieze = engraving != 0 && EngraveVisuals.IsFrieze(engraving) };
+            _aimPyramid = pyr;
+            _aimEye = eye;
+            _aimDir = dir;
+            _aimCone = cone * 1.5f;
+            _aimRange = range;
+            _aimFeet = actor.transform.position;
+            _aimTrolley = true;
+            _inTrolleyFind = true;
+            _trolleyExclude = exclude;
+            exclude = _trolleyFilter;
+        }
+
+        private bool TrolleyExcluded(int cell) => _trolleyExclude(cell) || Excluded(cell);
+
+        /// <summary>After a trolley's aim: the cell it settled on, for the card.</summary>
+        private void AfterFind(bool found, int cell)
+        {
+            if (!_inTrolleyFind) return;
+            _inTrolleyFind = false;
+            _trolleyCell = found ? cell : -1;
+            _trolleyCellFrame = Time.frameCount;
+        }
+
         private bool Excluded(int cell)
         {
             PyramidState pyr = _aimPyramid;
             if (pyr == null || cell < 0 || cell >= _cellLayer.Length || pyr.IsCapstone(cell)) return false;
-            if (AnyFits(_cellLayer[cell], ZoneOf(pyr, cell))) return false;
+            Zone zone = ZoneOf(pyr, cell);
+            if (_aimTrolley ? _plan.Fit(_cellLayer[cell], zone, _trolleyBrick) > 0 : AnyFits(_cellLayer[cell], zone)) return false;
 
             // Remember the skipped cell the player is looking at, for the card.
             Vector3 to = pyr.CellWorldCenter(cell) - _aimEye;
@@ -399,7 +480,7 @@ namespace Khepri
                 MethodInfo place = AccessTools.Method(typeof(PlayerActions), "DoPlace");
                 if (find == null || place == null || FCell == null) throw new MissingMethodException("the game's placing code was not found");
                 _harmony = new Harmony("local.khepri.place");
-                _harmony.Patch(find, prefix: new HarmonyMethod(typeof(PlaceBot), nameof(FindPrefix)));
+                _harmony.Patch(find, prefix: new HarmonyMethod(typeof(PlaceBot), nameof(FindPrefix)), postfix: new HarmonyMethod(typeof(PlaceBot), nameof(FindPostfix)));
                 _harmony.Patch(place, prefix: new HarmonyMethod(typeof(PlaceBot), nameof(PlacePrefix)), postfix: new HarmonyMethod(typeof(PlaceBot), nameof(PlacePostfix)));
                 _patched = true;
                 _log("Placing guard ready (plan-aware placing)");
@@ -417,6 +498,14 @@ namespace Khepri
             PlaceBot bot = _inst;
             if (bot == null) return;
             try { bot.BeforeFind(__instance, eye, dir, cone, range, ref exclude); }
+            catch (Exception e) { bot.Fail(e); }
+        }
+
+        private static void FindPostfix(bool __result, ref int cell)
+        {
+            PlaceBot bot = _inst;
+            if (bot == null) return;
+            try { bot.AfterFind(__result, cell); }
             catch (Exception e) { bot.Fail(e); }
         }
 

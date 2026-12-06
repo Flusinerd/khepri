@@ -27,6 +27,7 @@ namespace Khepri
         private ScribeBot _scribe;
         private ChiselBot _chisel;
         private PlaceBot _place;
+        private ClientEdge _edge;
         private HeatBot _heat;
         private readonly Blower _blow = new Blower();
         private MoldBot _mold;
@@ -61,6 +62,7 @@ namespace Khepri
             _scribe = new ScribeBot(S, Log);
             _chisel = new ChiselBot(S);
             _place = new PlaceBot(S, Log);
+            _edge = new ClientEdge(S, Log);
             _heat = new HeatBot(S, Log);
             _mold = new MoldBot(S, Log, _blow);
             _crucible = new CrucibleBot(S, _blow);
@@ -98,6 +100,7 @@ namespace Khepri
             {
                 IPlayerMode mode = actor.Mode;
                 bool m = S.Master;
+                _edge.Tick();
                 Add(_run.Tick(mode, m && S.Running));
                 Add(_weights.Tick(mode, m && S.Weights));
                 Add(_sift.Tick(mode, m && S.Sift));
@@ -108,6 +111,7 @@ namespace Khepri
                 Add(_place.Tick(actor, m && S.Place));
                 Add(_reEnter.Tick(actor, mode, m && S.ReEnter));
                 Add(_heat.Tick(actor, mode, m && S.Heat));
+                _blow.NoLimit = m && S.EdgeBlow;
                 _blow.Begin(actor);
                 Add(_crucible.Tick(actor, mode, m && S.Crucible));   // the fire first: it gets the one mouth blow
                 Add(_mold.Tick(actor, mode, m && S.Mold));
@@ -145,6 +149,7 @@ namespace Khepri
             _run?.Release();
             _scribe?.Release();
             _place?.Dispose();
+            _edge?.Dispose();
             _blow.Release();
             _mold?.Dispose();
             if (_uiMode) SetUiMode(false);

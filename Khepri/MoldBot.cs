@@ -107,7 +107,7 @@ namespace Khepri
                     {
                         Run(() => GameHooks.Scoop(actor, pit));
                         // the server refills one scoop per ScoopInterval x slack; keep a margin over it
-                        _scoopReady = Time.time + carry.ScoopInterval * Mathf.Max(GameHooks.ScoopSlack(actor) * S.MoldScoopMargin, 0.5f);
+                        _scoopReady = Time.time + carry.ScoopInterval * Mathf.Max(GameHooks.ScoopSlack(actor) * (S.EdgeScoop ? Mathf.Min(S.MoldScoopMargin, 1.03f) : S.MoldScoopMargin), 0.5f);
                     }
                     return Line.Active("Molds", what + " · scooping", carry.ClayCapacity > 0 ? (float)carry.Clay / carry.ClayCapacity : -1f);
                 }
@@ -126,7 +126,7 @@ namespace Khepri
                 bool sent = _blow.IsBlowing(blown);
                 if (sent && !_wasBlowing) _log($"Molds: {(_blow.FanLevel > 0 ? "fanning" : "blowing on")} {drying} drying mold(s), {GameHooks.MoldFlat(blown, feet):0.0} m away");
                 _wasBlowing = sent;
-                string verb = _blow.FanLevel > 0 ? $"fanning {_blow.Blowing}" : "blowing";
+                string verb = _blow.FanLevel > 0 ? $"fanning {_blow.Blowing}" : _blow.Blowing > 1 ? $"blowing on {_blow.Blowing}" : "blowing";
                 return Line.Active("Molds", what + $" · {verb} · dries {blown.Data.Rate * 100f:0.0}%/s", blown.DryProgress);
             }
             _wasBlowing = false;

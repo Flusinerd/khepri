@@ -26,6 +26,7 @@ namespace Khepri
                 return Line.Off("Gold sifting");
             }
             sm.TestAutoPerfect = true;
+            if (S.EdgeSift) ClientEdge.FollowServer(sm);
 
             string detail = $"combo ×{sm.Combo}{(sm.Fever ? " · FEVER" : "")} · {sm.ChipsThisSession} chips this visit";
             if (sm.BowlBlocked)

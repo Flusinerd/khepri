@@ -11,7 +11,8 @@ namespace Khepri
     /// <summary>
     /// Blowing (or fanning, with the Hand Fan) on molds and fires for the bots, through the same
     /// ServerBlow / ServerBlowAt heartbeats the game sends while you hold RMB. Keeps the game's own
-    /// limits: one target with your mouth; with the fan up to its mold count within its range.
+    /// limits: one target with your mouth; with the fan up to its mold count within its range. With NoLimit
+    /// ([Edge] BlowAll) every target in range: the server checks only the range.
     /// Each frame the bots ask for targets (fires first, then molds); End() sends what changed.
     /// While you blow yourself, Khepri lets go so the two never fight over the same heartbeat.
     /// </summary>
@@ -28,6 +29,7 @@ namespace Khepri
         private bool _failed;
 
         public int FanLevel { get; private set; }
+        public bool NoLimit { get; set; }
         public int Capacity { get; private set; }
         public int Free => Capacity - _wantMolds.Count - _wantFires.Count;
         public float MoldRange { get; private set; }
@@ -44,7 +46,7 @@ namespace Khepri
             if (actor == null) { Capacity = 0; return; }
             GameTuning t = actor.Tuning;
             FanLevel = actor.Upgrades != null ? actor.Upgrades.Level(UpgradeType.HandFan) : 0;
-            Capacity = FanLevel > 0 && t != null ? Mathf.Max(1, t.HandFanMaxMolds(FanLevel)) : 1;
+            Capacity = NoLimit ? 64 : FanLevel > 0 && t != null ? Mathf.Max(1, t.HandFanMaxMolds(FanLevel)) : 1;
             MoldRange = t == null ? 2.4f : FanLevel > 0 ? t.HandFanRange(FanLevel) : t.blowRange;
             Busy = actor.BlowTarget != null || actor.BlowingAt != null;
         }

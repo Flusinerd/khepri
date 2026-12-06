@@ -12,7 +12,7 @@ namespace Khepri
     {
         public const string Guid = "local.khepri";
         public const string Name = "Khepri";
-        public const string Version = "0.9.1";
+        public const string Version = "0.10.0";
 
         private readonly List<Action> _writeBack = new List<Action>();
 
@@ -55,12 +55,24 @@ namespace Khepri
             s.ChiselAutoPry = B("Chisel", "AutoPry", true, "Pry the loose brick out automatically. This pays the price the game shows from your own coins, only if you carry enough.");
 
             s.Place = Toggle("Place", "Enabled", true, "Plan-aware placing by hand: the aim skips cells nothing in your hands belongs in, and the brick the followed plan wants for the aimed cell goes in (right kind on the edge, friezes kept for edges). Needs the guide ([Planner] Enabled). Works as host and client.", () => s.Place);
-            s.PlaceStrictInside = Toggle("Place", "StrictInside", true, "Inside a layer, place only the brick kinds the plan puts there (a better brick the plan has no cell for anywhere still passes). Off: any brick goes inside unless the plan keeps it for an edge.", () => s.PlaceStrictInside);
+            s.PlaceFriezeOnly = Toggle("Place", "FriezeOnly", false, "Where the plan carves an edge, place only frieze bricks there (and in its chiselled holes). Off: a frieze in your hands goes first, a brick of the plan's kind without one still goes in and is recut later.", () => s.PlaceFriezeOnly);
+            s.PlaceStrictInside = Toggle("Place", "StrictInside", true, "Inside a layer, keep back better bricks the plan needs elsewhere (plainer bricks and kinds the plan has no cell for still pass). Off: any brick goes inside unless the plan keeps it for an edge.", () => s.PlaceStrictInside);
+
+            s.EdgePlace = Toggle("Edge", "FastPlace", true, "Place by hand, place from the trolley and move bricks in and out of stores at PlaceInterval instead of the game's 8 a second. The server checks range, the cell and your bricks, not the pace. Works as host and client.", () => s.EdgePlace);
+            s.EdgePlaceInterval = F("Edge", "PlaceInterval", 0.04f, "Seconds between two places or store moves with FastPlace (the game's own: 0.125).");
+            s.EdgeSift = Toggle("Edge", "Sift", true, "While Khepri sifts, report the whole batch as washed: the server washes as much as its own cap allows (fever rate x1.3), about 60% more than perfect panning outside a fever. Works as host and client.", () => s.EdgeSift);
+            s.EdgeXp = Toggle("Edge", "Xp", true, "While you train (treadmill, Mud Wheel, weights, sift seat), ask for more XP than earned: the server grants its own cap, x1.35 the station's best rate. Works as host and client.", () => s.EdgeXp);
+            s.EdgeChisel = Toggle("Edge", "Chisel", true, "Chisel: strike each perfect blow the moment the next one is allowed, without charging it, and pry once the server's minimum time is up (about 30% faster). Works as host and client.", () => s.EdgeChisel);
+
+            s.EdgeBlow = Toggle("Edge", "BlowAll", true, "Blow (or fan) on every drying mold in range at once. The server checks only each mold's range; one mold by mouth and the Hand Fan's count are the client's limits. Works as host and client.", () => s.EdgeBlow);
+            s.EdgeTea = Toggle("Edge", "PerfectTea", true, "Brews at the lunch hearth go in at 100% quality without the pour game. The client scores the pour and the server takes the number. Works as host and client.", () => s.EdgeTea);
+            s.EdgeNoFaint = Toggle("Edge", "NoFaint", true, "Tell the server you are always busy (as on a station): it never starts a faint. You still turn woozy when hot; the server cools you down after a while. Works as host and client.", () => s.EdgeNoFaint);
+            s.EdgeScoop = Toggle("Edge", "FastScoop", true, "Scoop with a margin of 1.03 over the server's allowance instead of Mold.ScoopMargin (about 12% faster than 1.15).", () => s.EdgeScoop);
 
             s.Mold = Toggle("Mold", "Enabled", true, "Clay and mold helper where you stand (it never moves you): scoops at the pit with the pot out until it is full, pours into filling molds in reach, collects ready bricks while your stack has room, blows or fans on drying molds. Works as host and client.", () => s.Mold);
             s.MoldScoop = B("Mold", "Scoop", true, "Scoop at a clay pit while the pot is out.");
             s.MoldPour = B("Mold", "Pour", true, "Pour into molds that are filling.");
-            s.MoldCollect = B("Mold", "Collect", true, "Collect ready bricks while your stack has room.");
+            s.MoldCollect = Toggle("Mold", "Collect", true, "Pick up ready bricks from molds in reach while your stack has room (chip: Pick up). Off: the molds keep their bricks until you or a trolley collect them.", () => s.MoldCollect);
             s.MoldBlow = Toggle("Mold", "Blow", true, "Blow on drying molds in reach (fan them, with the Hand Fan: as many as it reaches).", () => s.MoldBlow);
             s.MoldScoopMargin = F("Mold", "ScoopMargin", 1.15f, "Safety factor on the server's scoop allowance (1.0 = right at it).");
 
