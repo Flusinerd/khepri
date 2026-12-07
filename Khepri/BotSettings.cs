@@ -94,6 +94,7 @@ namespace Khepri
         // Overlay window
         public bool ShowOverlay = true;
         public bool Collapsed;
+        public int UiTab;                   // which tab of switches the window shows
         public bool GuideCard = true;       // show the guide's next step as a card in the window
         public float UiScale = 1f;
         public float WindowX = 24f;
@@ -111,6 +112,7 @@ namespace Khepri
         public System.Action Persist = () => { };
 
         public Key UiKey = Key.F4;
+        public Key UiHoldKey = Key.LeftAlt;   // hold to free the mouse, let go to return
         public Key MasterKey = Key.F5;
         public Key RunningKey = Key.F6;
         public Key WeightsKey = Key.F7;

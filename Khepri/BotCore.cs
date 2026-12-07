@@ -42,7 +42,7 @@ namespace Khepri
         private readonly KhepriUi _ui = new KhepriUi();
 
         // UI mode: frees the mouse (through the game's own CursorController, like its menus do)
-        private bool _uiMode;
+        private bool _uiMode, _uiHeld;
         private CursorController _cursor;
         private float _nextPersist;
 
@@ -287,7 +287,19 @@ namespace Khepri
             if (Pressed(kb, S.UiKey))
             {
                 if (!S.ShowOverlay) S.ShowOverlay = true;
+                _uiHeld = false;          // the toggle takes over: letting go of the hold key no longer ends it
                 SetUiMode(!_uiMode);
+            }
+            // Hold to free the mouse: on while the key is down, off when it is let go (or focus is lost).
+            if (S.UiHoldKey != Key.None && S.ShowOverlay && !_uiMode && kb[S.UiHoldKey].wasPressedThisFrame && LocalActor() != null)
+            {
+                _uiHeld = true;
+                SetUiMode(true, quiet: true);
+            }
+            else if (_uiHeld && (!kb[S.UiHoldKey].isPressed || !Application.isFocused))
+            {
+                _uiHeld = false;
+                SetUiMode(false, quiet: true);
             }
         }
 
@@ -300,8 +312,9 @@ namespace Khepri
             Log(name + (flag ? " ON" : " OFF"));
         }
 
-        private void SetUiMode(bool on)
+        private void SetUiMode(bool on, bool quiet = false)
         {
+            if (!on) _uiHeld = false;
             if (on == _uiMode) return;
             _uiMode = on;
             if (_cursor == null) _cursor = FindAnyObjectByType<CursorController>();
@@ -315,7 +328,7 @@ namespace Khepri
                 Cursor.lockState = CursorLockMode.Locked;
                 Cursor.visible = false;
             }
-            Log(on ? "UI mode: mouse free (game input paused)" : "UI mode off");
+            if (!quiet) Log(on ? "UI mode: mouse free (game input paused)" : "UI mode off");
         }
 
         // ------------------------------------------------------------------ overlay
@@ -324,7 +337,7 @@ namespace Khepri
         {
             if (!S.ShowOverlay) return;
             bool interactive = _uiMode || Cursor.visible; // also clickable while a game menu has the cursor
-            _ui.Draw(S, _lines, S.GuideCard ? _guideLine : null, IsHost(), _uiMode, interactive, Log);
+            _ui.Draw(S, _lines, S.GuideCard ? _guideLine : null, IsHost(), _uiMode, _uiHeld, interactive, Log);
         }
     }
 }

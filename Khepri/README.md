@@ -4,9 +4,10 @@
 
 ## The window
 
-- Drag it anywhere: press **F4** to free the mouse (this pauses game input, the same way the game's own menus do), drag the title bar, then press **F4** again. The position is saved.
-- Click the chips to turn features on or off. They glow green when on, and the choice is saved.
-- **–** collapses the window to titles only. **F8** hides it.
+- **Hold Left Alt** to free the mouse while you click in the window; let go to go back to the game. **F4** does the same as a toggle (press again to go back). Either one pauses game input the way the game's own menus do. Drag the title to move the window; the position is saved.
+- Four tabs: **Stations**, **Around** (what's in reach), **Build** (placing) and **Slack** (the server's slack). The bar under each tab shows how much of it is on.
+- Each bot has a row with a short hint, its hotkey and a switch. Click anywhere on the row to switch it. Options that belong to a bot sit indented under it, such as **Blow** and **Pick up** under **Molds**, and fade while their bot is off. **all on** / **all off** switch a whole tab. Every choice is saved, the tab too.
+- **–** collapses the window to the live cards. **F8** hides it.
 - The window scales with your screen height. `Overlay.Scale` in the config adjusts it on top of that.
 - It can also be moved and clicked while a game menu has the cursor.
 - The last card is the guide's next step: what to do now, the plan it belongs to and how long the time bonus lasts (see *Guide* below). `Overlay.Guide` in the config hides it.
@@ -32,7 +33,7 @@ Everything runs on your own client through the game's own input paths (the mini-
 | **Tea pour** | F11 | Holds each pour until the predicted final amount (including what still flows after letting go) matches the target ratio and fill line, then presses Done. The quality is the game's own score of that pour. |
 | **Heat** | chip | Shows your heat once it reaches 40. When you're off a station and at 80 or above, it drinks from a water jar in reach. At 92 or above it lies down on a free reed lounger in reach if there's no jar. (You can't faint while on a station.) |
 | **Auto re-enter** | config | If you get taken off a training station without leaving yourself (idle kick, lost focus), it steps you back on while you're in reach. Leaving with E, Space, Q or Esc is respected. |
-| **All on/off** | F5 | Pauses or resumes every bot. **F4** UI mode, **F8** hides or shows the window. |
+| **All on/off** | F5 | Pauses or resumes every bot. Hold **Left Alt** (or press **F4**) for the mouse, **F8** hides or shows the window. |
 
 You still walk to the station and press E yourself (and bring clay or bricks). The bot takes over from there.
 

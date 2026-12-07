@@ -12,7 +12,7 @@ namespace Khepri
     {
         public const string Guid = "local.khepri";
         public const string Name = "Khepri";
-        public const string Version = "0.10.0";
+        public const string Version = "0.11.0";
 
         private readonly List<Action> _writeBack = new List<Action>();
 
@@ -110,11 +110,15 @@ namespace Khepri
             s.ShowOverlay = Toggle("Overlay", "Visible", true, "Show the Khepri window.", () => s.ShowOverlay);
             s.Collapsed = Toggle("Overlay", "Collapsed", false, "Compact window (status titles only).", () => s.Collapsed);
             s.GuideCard = Toggle("Overlay", "Guide", true, "Show the guide's next step, plan and time bonus as a card in the Khepri window.", () => s.GuideCard);
+            ConfigEntry<int> tab = Config.Bind("Overlay", "Tab", 0, "Which tab of switches the window shows (0 Stations, 1 Around, 2 Build, 3 Slack).");
+            s.UiTab = tab.Value;
+            _writeBack.Add(() => tab.Value = s.UiTab);
             s.UiScale = F("Overlay", "Scale", 1f, "Window size multiplier (scales with screen height on top of this).");
             s.WindowX = Number("Overlay", "X", 24f, "Window position (saved automatically when you drag it).", () => s.WindowX);
             s.WindowY = Number("Overlay", "Y", 24f, "Window position (saved automatically when you drag it).", () => s.WindowY);
 
             s.UiKey = K("UiMode", Key.F4, "Free the mouse to drag the window and click its chips (pauses game input).");
+            s.UiHoldKey = K("HoldForMouse", Key.LeftAlt, "Hold to free the mouse for the window; let go to go back to the game. None = off.");
             s.MasterKey = K("ToggleAll", Key.F5);
             s.RunningKey = K("ToggleRunning", Key.F6);
             s.WeightsKey = K("ToggleWeights", Key.F7);
