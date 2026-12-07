@@ -42,7 +42,7 @@ namespace Khepri
         // Placing by hand, steered by the followed plan
         public bool Place = true;
         public bool PlaceFriezeOnly = false;  // a frieze edge takes only friezes (off: friezes first, the plan's kind without one passes)
-        public bool PlaceStrictInside = true; // inside a layer no better brick the plan needs elsewhere; plainer ones pass (off: any brick not kept for an edge)
+        public bool PlaceStrictInside = true; // inside a layer only the plan's kinds, up to its count of each (off: any brick not kept for an edge)
 
         // Edge: the slack the server leaves (it checks a cap, not how you got there)
         public bool EdgePlace = true;        // place by hand, from the trolley and move store bricks at EdgePlaceInterval

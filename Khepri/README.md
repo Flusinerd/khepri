@@ -42,14 +42,14 @@ You still walk to the station and press E yourself (and bring clay or bricks). T
 You carry a mixed stack to the pyramid and hold the place button as always. Khepri reads the plan the guide follows (the goal's pick, or the one you chose with **Follow**) and steers two things on your own client: which cell the aim settles on, and which of your bricks goes into it.
 
 - **Edges** take the kind the plan lays there, or better. Where the plan carves the edge, a frieze brick goes first once carving is unlocked; without one in your hands a brick of the plan's kind still goes in (it is recut later). **Friezes only** (chip, off by default) keeps everything but friezes off such an edge. A chiselled hole takes what the plan swaps in.
-- **Inside** takes the kinds the plan puts inside that layer, and any plainer brick: plain bricks still go inside a layer the plan fills with polished, so the layer gets done. Frieze bricks the plan needs for an edge stay out of the inside.
+- **Inside** takes the kinds the plan puts inside that layer, up to the plan's count of each (see **Strict inside** below). Frieze bricks the plan needs for an edge stay out of the inside.
 - With several bricks that fit, the one closest to the plan goes first: no gold where the plan asks for polished while you also carry polished.
 - **Gloves**: a click spreads only to as many neighbouring cells as its bricks fit, and places a single brick otherwise.
 - If nothing you carry belongs in the cells in front of you, nothing is placed and the card says what they take.
 - **Trolley**: the trolley always places its best brick, and nobody can pick another one. So the aim skips cells that brick does not belong in, and the card names the trolley's next brick.
 - The capstone is never held back.
 
-**Strict inside** (chip, on by default) keeps better bricks out of an inside when the plan needs them elsewhere: no gold inside a polished layer while gold edges are still to come. A better brick of a kind the plan has no cell for anywhere passes. Edges get no such exception, because a wrong edge brick has to be chiselled out again; the card says when the edge's kind cannot be made yet. With **Strict inside** off, any brick goes inside unless the plan keeps it for an edge.
+**Strict inside** (chip, on by default) makes the inside of a layer follow the plan exactly: only the kinds the plan puts there, and no more of each than it places there. If the plan lays 300 plain bricks before polishing and polished after, the 301st plain brick stays out until you switch Strict off. The count includes the bricks you place between two scorings, so fast placing and gloves can't run over it. A kind the plan can't be made yet also holds the inside back; the card says how many of each kind are left. Edges are always held to the plan, because a wrong edge brick has to be chiselled out again; the card says when the edge's kind cannot be made yet. With **Strict inside** off, any brick goes inside unless the plan keeps it for an edge.
 
 What it does not do:
 

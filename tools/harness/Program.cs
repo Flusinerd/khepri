@@ -62,7 +62,7 @@ namespace Khepri
             string pin = args.Length > 6 && args[6] != "auto" ? args[6] : "";
 
             var q = new LabInput { goal = goal, pin = pin, rules = PrestigeRules.Defaults(), ratePerMin = rates, anyRatePerMin = rates.Max() };
-            var s = new Snapshot { ok = true, host = true, phase = "Building", version = "0.11.0", goal = goal, pin = pin, layerCount = 26, coinMult = 1, dryMult = 1, refineMult = 1 };
+            var s = new Snapshot { ok = true, host = true, phase = "Building", version = "0.11.1", goal = goal, pin = pin, layerCount = 26, coinMult = 1, dryMult = 1, refineMult = 1 };
             var owned = new Dictionary<string, int>();
             var carvings = new List<PrestigeCarving>();
             double active;

@@ -35,6 +35,18 @@ namespace Khepri
             v.layers = n;
             v.canMake = q.canMake;
             v.canCarve = q.canCarve;
+            v.innerHave = new int[n * 4];
+            for (int l = 0; l < n; l++)
+            {
+                int h = q.half[l], side = 2 * h + 1;
+                byte[] row = q.cells[l];
+                for (int x = -h + 1; x < h; x++)
+                for (int z = -h + 1; z < h; z++)
+                {
+                    byte k = row[(x + h) * side + (z + h)];
+                    if (k <= 3) v.innerHave[l * 4 + k]++;
+                }
+            }
             v.canChisel = q.canChisel;
             v.unlockAt = q.unlockAt;
             v.chiselSeconds = q.chiselSeconds;

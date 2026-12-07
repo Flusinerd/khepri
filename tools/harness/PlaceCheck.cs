@@ -77,22 +77,23 @@ namespace Khepri
             Expect(a.Fit(5, Zone.Inner, Polished) > 0, "A inside takes polished");
             Expect(a.Fit(5, Zone.Inner, GoldenFrieze) == 0, "A inside rejects a golden frieze (kept for an edge)");
             Expect(a.Fit(5, Zone.Inner, Golden) == 0, "A inside rejects golden while strict");
-            Expect(a.Fit(5, Zone.Inner, Plain) > 0, "A inside takes plain: plainer than asked never stalls the layer");
+            Expect(a.Fit(5, Zone.Inner, Plain) == 0, "A inside rejects plain: strict follows the plan exactly");
             Expect(Pick(a, 5, Zone.Inner, Plain, Polished) == 1, "A inside picks the plan's polished before plain");
             Expect(a.Fit(5, Zone.Inner, PolishedFrieze) > 0, "A inside takes a polished frieze (no edge wants it)");
-            Expect(a.Fit(5, Zone.Inner, Glazed) > 0, "A inside takes glazed: better than asked and the plan has no cell for it");
+            Expect(a.Fit(5, Zone.Inner, Glazed) == 0, "A inside rejects glazed: not in the plan");
             Expect(Pick(a, 5, Zone.Inner, Glazed, Polished) == 1, "A inside still picks the plan's kind before a spare one");
             Expect(a.Fit(6, Zone.Inner, Polished) == 0, "C inside rejects polished: the plan lays it on that edge");
             Expect(Pick(a, 5, Zone.Ring, Golden, GoldenFrieze, Polished) == 1, "A edge picks the frieze out of the hands");
             Expect(Pick(a, 5, Zone.Inner, Golden, GoldenFrieze, Polished) == 2, "A inside picks the polished brick out of the hands");
             Expect(Pick(a, 5, Zone.Ring, Golden, Polished) == -1, "A edge holds back without a frieze");
             Expect(a.Wants(5, Zone.Ring) == "golden frieze bricks", "A edge in words: " + a.Wants(5, Zone.Ring));
-            Expect(a.Wants(5, Zone.Inner) == "polished bricks (plainer ones pass), no friezes", "A inside in words: " + a.Wants(5, Zone.Inner));
+            Expect(a.Wants(5, Zone.Inner) == "40 more polished bricks, no friezes", "A inside in words: " + a.Wants(5, Zone.Inner));
 
             PlacePlan loose = Plan(true, false, frieze, swap, locked);
             Expect(loose.Fit(5, Zone.Inner, Golden) > 0, "not strict: inside takes golden");
             Expect(loose.Fit(5, Zone.Inner, GoldenFrieze) == 0, "not strict: a golden frieze still stays out of the inside");
             Expect(Pick(loose, 5, Zone.Inner, Golden, Polished) == 1, "not strict: the plan's kind is still picked first");
+            Expect(loose.Fit(5, Zone.Inner, Plain) > 0, "not strict: inside takes plain");
 
             PlacePlan noCarve = Plan(false, true, frieze, swap, locked);
             Expect(noCarve.Fit(5, Zone.Ring, Golden) > 0, "B before carving unlocks, the edge takes uncarved golden");
@@ -116,20 +117,38 @@ namespace Khepri
             gold.inner[3] = 50;
             PlacePlan g = Plan(true, true, 1, gold);
             Expect(g.bestNow == 1, "G polished is the best the crew can make");
-            Expect(g.Fit(4, Zone.Inner, Polished) > 0, "G inside takes polished until gold can be made");
-            Expect(g.Fit(4, Zone.Inner, Glazed) > 0, "G inside takes glazed too (closer to the plan)");
-            Expect(g.Fit(4, Zone.Inner, Plain) > 0, "G inside takes plain too");
-            Expect(Pick(g, 4, Zone.Inner, Plain, Polished) == 1, "G inside picks polished before plain");
+            Expect(g.Fit(4, Zone.Inner, Polished) == 0 && g.Fit(4, Zone.Inner, Plain) == 0, "G strict: inside waits for the plan's gold");
+            PlacePlan gLoose = Plan(true, false, 1, gold);
+            Expect(gLoose.Fit(4, Zone.Inner, Polished) > 0 && gLoose.Fit(4, Zone.Inner, Plain) > 0, "G not strict: inside takes what there is");
+            Expect(Pick(gLoose, 4, Zone.Inner, Plain, Polished) == 1, "G not strict: polished before plain");
             Expect(g.Fit(4, Zone.Ring, Polished) == 0, "G the edge stays strict");
             Expect(g.Wants(4, Zone.Ring) == "golden bricks (cannot be made yet)", "G edge in words: " + g.Wants(4, Zone.Ring));
-            Expect(g.Wants(4, Zone.Inner) == "golden bricks (plainer ones pass)", "G inside in words: " + g.Wants(4, Zone.Inner));
+            Expect(g.Wants(4, Zone.Inner) == "50 more golden bricks", "G inside in words: " + g.Wants(4, Zone.Inner));
             Expect(Pick(Plan(true, true, 3, gold), 4, Zone.Inner, Polished, Golden) == 1, "G once gold can be made, it is picked before polished");
             // H: polishing researched, the plan puts polished inside layer one
             var first = new LayerJob { layer = 0, ringNew = 12, ringNow = 1, ringKind = 1 };
             first.inner[1] = 60;
             PlacePlan h = Plan(false, true, 1, first);
-            Expect(h.Fit(0, Zone.Inner, Plain) > 0, "H layer one inside takes plain once polished is planned there");
+            Expect(h.Fit(0, Zone.Inner, Plain) == 0, "H strict: layer one inside keeps to the plan's polished");
+            Expect(Plan(false, false, 1, first).Fit(0, Zone.Inner, Plain) > 0, "H not strict: layer one inside takes plain");
             Expect(h.Fit(0, Zone.Ring, Plain) == 0, "H layer one edge still wants polished");
+            // Q: the plan's counts. Layer one: 300 plain until polishing unlocks, polished after; fast placing must not run over.
+            var count = new LayerJob { layer = 0, ringNew = 200, ringNow = 1, ringKind = 1 };
+            count.inner[0] = 3;
+            count.inner[1] = 2000;
+            PlacePlan q = Plan(false, true, 0, count);
+            int spentPlain = 0;
+            q.spent = (l, k) => l == 0 && k == 0 ? spentPlain : 0;
+            Expect(q.Fit(0, Zone.Inner, Plain) > 0, "Q plain goes in while the plan has plain cells left");
+            Expect(q.Fit(0, Zone.Inner, Plain, 3) == 0, "Q a glove's extra bricks count against the plan too");
+            spentPlain = 3;
+            Expect(q.Fit(0, Zone.Inner, Plain) == 0, "Q the 300th plain brick is the last");
+            Expect(q.Fit(0, Zone.Inner, Polished) > 0, "Q polished still goes in");
+            Expect(q.Wants(0, Zone.Inner) == $"{2000:N0} more polished bricks", "Q inside in words: " + q.Wants(0, Zone.Inner));
+            spentPlain = 1;
+            Expect(q.Wants(0, Zone.Inner) == $"{2000:N0} more polished or 2 more plain bricks", "Q inside with plain left: " + q.Wants(0, Zone.Inner));
+            Expect(Plan(false, false, 0, count).Fit(0, Zone.Inner, Plain) > 0, "Q not strict: plain still passes");
+
             // F: friezes first, not only (the default): chiselled holes on a frieze edge take the plan's kind without one
             _friezeOnly = false;
             var bottom = new LayerJob { layer = 0, ringNew = 51, ringSwap = 138, ringCarve = 189, ringKind = 3, ringNow = 3 };

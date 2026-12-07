@@ -12,7 +12,7 @@ namespace Khepri
     {
         public const string Guid = "local.khepri";
         public const string Name = "Khepri";
-        public const string Version = "0.11.0";
+        public const string Version = "0.11.1";
 
         private readonly List<Action> _writeBack = new List<Action>();
 
@@ -56,7 +56,7 @@ namespace Khepri
 
             s.Place = Toggle("Place", "Enabled", true, "Plan-aware placing by hand: the aim skips cells nothing in your hands belongs in, and the brick the followed plan wants for the aimed cell goes in (right kind on the edge, friezes kept for edges). Needs the guide ([Planner] Enabled). Works as host and client.", () => s.Place);
             s.PlaceFriezeOnly = Toggle("Place", "FriezeOnly", false, "Where the plan carves an edge, place only frieze bricks there (and in its chiselled holes). Off: a frieze in your hands goes first, a brick of the plan's kind without one still goes in and is recut later.", () => s.PlaceFriezeOnly);
-            s.PlaceStrictInside = Toggle("Place", "StrictInside", true, "Inside a layer, keep back better bricks the plan needs elsewhere (plainer bricks and kinds the plan has no cell for still pass). Off: any brick goes inside unless the plan keeps it for an edge.", () => s.PlaceStrictInside);
+            s.PlaceStrictInside = Toggle("Place", "StrictInside", true, "Inside a layer, follow the plan exactly: only the kinds it puts there, and no more of each than it places there (300 plain bricks means the 301st stays out, fast placing and gloves included). Off: any brick goes inside unless the plan keeps it for an edge.", () => s.PlaceStrictInside);
 
             s.EdgePlace = Toggle("Edge", "FastPlace", true, "Place by hand, place from the trolley and move bricks in and out of stores at PlaceInterval instead of the game's 8 a second. The server checks range, the cell and your bricks, not the pace. Works as host and client.", () => s.EdgePlace);
             s.EdgePlaceInterval = F("Edge", "PlaceInterval", 0.04f, "Seconds between two places or store moves with FastPlace (the game's own: 0.125).");

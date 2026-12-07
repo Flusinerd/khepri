@@ -114,7 +114,7 @@ namespace Khepri
                     Opts = new[]
                     {
                         O("Plan place", "Aim follows the guide's plan", () => _s.Place, v => _s.Place = v).Hot(() => _s.PlaceKey).With(
-                            O("Strict", "Inside cells take only the plan", () => _s.PlaceStrictInside, v => _s.PlaceStrictInside = v),
+                            O("Strict", "Inside: the plan's kinds and counts", () => _s.PlaceStrictInside, v => _s.PlaceStrictInside = v),
                             O("Friezes only", "Frieze edges refuse plain bricks", () => _s.PlaceFriezeOnly, v => _s.PlaceFriezeOnly = v)),
                         O("Trebuchet", "Launches when the arm is back", () => _s.Trebuchet, v => _s.Trebuchet = v),
                     }

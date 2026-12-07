@@ -17,6 +17,7 @@ namespace Khepri
     internal sealed class LayerWant
     {
         public int innerMask;       // kinds the plan puts inside this layer, one bit per kind (0 = it says nothing)
+        public int[] innerLeft = new int[4];   // inside bricks of each kind the plan still places here, as it was scored
         public bool innerCarved;    // the plan carves the inside bricks of this layer
         public int ringMin = -1;    // lowest kind a new edge brick may be (-1 = the plan places none)
         public int ringBest;        // the kind the edge has in the end
@@ -40,6 +41,11 @@ namespace Khepri
         public int usedMask;                // kinds the plan has a cell for somewhere, one bit per kind
         public int bestNow = 3;             // the best kind the crew can make right now
         public LayerWant[] layers;          // by layer index; null = the plan asks nothing more of that layer
+        /// <summary>
+        /// Inside bricks of a kind placed in a layer since the plan was scored (layer, kind) → count; null = none
+        /// counted. With Strict the plan's counts hold: once a kind's count is used up, that kind stays out.
+        /// </summary>
+        public System.Func<int, int, int> spent;
 
         /// <summary>Null while there is no plan to follow.</summary>
         public static PlacePlan From(PrestigeView pv, bool strictInside, bool friezeOnly = false)
@@ -53,7 +59,7 @@ namespace Khepri
             {
                 if (j.layer < 0 || j.layer >= p.layers.Length) continue;
                 var w = new LayerWant { ringBest = j.ringKind, ringFrieze = j.ringCarve > 0, innerCarved = j.innerCarve > 0 };
-                for (int k = 0; k < 4; k++) if (j.inner[k] > 0) w.innerMask |= 1 << k;
+                for (int k = 0; k < 4; k++) { w.innerLeft[k] = j.inner[k]; if (j.inner[k] > 0) w.innerMask |= 1 << k; }
                 if (j.ringNew > 0) w.ringMin = System.Math.Max(0, j.ringNow);
                 p.usedMask |= w.innerMask;
                 if (j.ringNew > 0) p.usedMask |= 1 << w.ringMin;
@@ -76,7 +82,7 @@ namespace Khepri
         /// How well a brick fits a cell: 0 = it does not belong there, otherwise higher is the better choice among the
         /// bricks in the hands.
         /// </summary>
-        public int Fit(int layer, Zone zone, HeldBrick b)
+        public int Fit(int layer, Zone zone, HeldBrick b, int extra = 0)
         {
             LayerWant w = layers != null && layer >= 0 && layer < layers.Length ? layers[layer] : null;
             if (w == null) return 10 + b.kind;                                  // nothing asked there: anything goes
@@ -96,20 +102,16 @@ namespace Khepri
 
             if (Reserved(b)) return 0;                                          // kept for an edge
             if (w.innerMask == 0) return 10 + b.kind;
-            bool listed = (w.innerMask & (1 << b.kind)) != 0;
-            // A plainer brick than the plan asks for always goes in: the layer gets done, a planned brick in the hands
-            // still wins. Strict only keeps back better bricks the plan has a cell for elsewhere.
-            if (!listed && strictInside && !Plainer(w, b) && !Spare(w, b)) return 0;
+            // Strict follows the plan exactly: its kinds, and no more of each than it places here.
+            bool listed = (w.innerMask & (1 << b.kind)) != 0 && Left(layer, w, b.kind) - extra > 0;
+            if (!listed && strictInside) return 0;
             int s = listed ? 100 : 40 + b.kind;
             if (w.innerCarved == b.carved) s += 5;                              // carved inside only where the plan carves it
             return s;
         }
 
-        /// <summary>A better brick than this inside asks for, of a kind the plan has no cell for anywhere: no reason to keep it.</summary>
-        private bool Spare(LayerWant w, HeldBrick b) => (usedMask & (1 << b.kind)) == 0 && (1 << b.kind) > w.innerMask;
-
-        /// <summary>Plainer than every kind the plan puts inside this layer.</summary>
-        private static bool Plainer(LayerWant w, HeldBrick b) => (w.innerMask & ((1 << (b.kind + 1)) - 1)) == 0;
+        /// <summary>Inside bricks of this kind the plan still has a cell for in the layer, after what went in since it was scored.</summary>
+        public int Left(int layer, LayerWant w, int kind) => w.innerLeft[kind] - (spent != null ? System.Math.Max(0, spent(layer, kind)) : 0);
 
         /// <summary>A frieze brick the plan needs on an edge: it does not go inside.</summary>
         private bool Reserved(HeldBrick b) => b.frieze && friezeKind >= 0 && b.kind >= friezeKind;
@@ -130,10 +132,16 @@ namespace Khepri
             }
             if (w.innerMask == 0) return "any brick";
             var kinds = new List<string>();
-            for (int k = 3; k >= 0; k--) if ((w.innerMask & (1 << k)) != 0) kinds.Add(Kind[k]);
+            for (int k = 3; k >= 0; k--)
+            {
+                if ((w.innerMask & (1 << k)) == 0) continue;
+                int left = Left(layer, w, k);
+                if (!strictInside) kinds.Add(Kind[k]);
+                else if (left > 0) kinds.Add($"{left:N0} more {Kind[k]}");
+            }
+            if (kinds.Count == 0) return "nothing more: the plan's bricks for this inside are in";
             string list = string.Join(" or ", kinds) + " bricks";
             if (!strictInside) list += " (others pass)";
-            else if ((w.innerMask & 1) == 0) list += " (plainer ones pass)";
             return friezeKind >= 0 ? list + ", no friezes" : list;
         }
 

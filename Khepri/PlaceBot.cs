@@ -51,6 +51,15 @@ namespace Khepri
         private PyramidLayout _layout;
         private int[] _cellLayer;
         private bool[] _cellRing;
+        private int[][] _layerInside;       // the inside cells of each layer
+
+        // ---- inside bricks placed since the plan was scored: the live count, read at most once a frame per layer,
+        // plus this player's own places the server has not confirmed yet (a client sees them a moment later)
+        private PyramidState _pyr;
+        private int[] _liveInside = new int[0], _liveFrame = new int[0];
+        private readonly List<(int cell, int layer, int kind, float at)> _pending = new List<(int, int, int, float)>();
+        private readonly List<int> _extraKinds = new List<int>();
+        private readonly Dictionary<int, int> _taken = new Dictionary<int, int>();
 
         // ---- the hands, read once a frame
         private readonly List<EngraveCarry.HandBrick> _choices = new List<EngraveCarry.HandBrick>();
@@ -106,6 +115,7 @@ namespace Khepri
             _strict = S.PlaceStrictInside;
             _friezeOnly = S.PlaceFriezeOnly;
             _plan = PlacePlan.From(pv, _strict, _friezeOnly);
+            if (_plan != null && pv.innerHave != null) _plan.spent = Spent;
             _stamp++;
         }
 
@@ -210,6 +220,7 @@ namespace Khepri
 
         private bool EnsureLayout(PyramidState pyr)
         {
+            _pyr = pyr;
             PyramidLayout layout = pyr.Layout;
             if (layout == null) return false;
             if (ReferenceEquals(layout, _layout) && _cellLayer != null && _cellLayer.Length == layout.TotalCells) return true;
@@ -231,11 +242,56 @@ namespace Khepri
             _layout = layout;
             _cellLayer = layerOf;
             _cellRing = ring;
+            int n = layout.Layers.Count;
+            var inside = new List<int>[n];
+            for (int l = 0; l < n; l++) inside[l] = new List<int>();
+            for (int c = 0; c < total; c++) if (!ring[c] && layerOf[c] >= 0 && layerOf[c] < n) inside[layerOf[c]].Add(c);
+            _layerInside = new int[n][];
+            for (int l = 0; l < n; l++) _layerInside[l] = inside[l].ToArray();
+            _liveInside = new int[n * 4];
+            _liveFrame = new int[n];
+            for (int l = 0; l < n; l++) _liveFrame[l] = -1;
+            _pending.Clear();
             int slots = layout.Layers.Count * 3;
             _verdictStamp = new int[slots];
             _verdict = new bool[slots];
             _stamp++;
             return true;
+        }
+
+        /// <summary>Inside bricks of a kind that went into a layer since the plan was scored.</summary>
+        private int Spent(int layer, int kind)
+        {
+            PyramidState pyr = _pyr;
+            int[] have = _view?.innerHave;
+            if (pyr == null || have == null || _layerInside == null || layer < 0 || layer >= _layerInside.Length || layer * 4 + 3 >= have.Length) return 0;
+            PyramidProgress prog = pyr.Progress;
+            if (_liveFrame[layer] != Time.frameCount)
+            {
+                _liveFrame[layer] = Time.frameCount;
+                for (int k = 0; k < 4; k++) _liveInside[layer * 4 + k] = 0;
+                foreach (int c in _layerInside[layer])
+                {
+                    if (!prog.IsFilled(c)) continue;
+                    int k = (int)prog.KindOf(c);
+                    _liveInside[layer * 4 + (k < 0 || k > 3 ? 0 : k)]++;
+                }
+            }
+            int n = Math.Max(0, _liveInside[layer * 4 + kind] - have[layer * 4 + kind]);
+            float now = Time.unscaledTime;
+            for (int i = _pending.Count - 1; i >= 0; i--)
+            {
+                var p = _pending[i];
+                if (now - p.at > 2f || prog.IsFilled(p.cell)) { _pending.RemoveAt(i); continue; }   // confirmed (counted live) or lost
+                if (p.layer == layer && p.kind == kind) n++;
+            }
+            return n;
+        }
+
+        private void Pending(PyramidState pyr, int cell, int kind)
+        {
+            if (cell < 0 || cell >= _cellLayer.Length || _cellRing[cell] || pyr.Progress.IsHole(cell)) return;
+            _pending.Add((cell, _cellLayer[cell], kind, Time.unscaledTime));
         }
 
         private Zone ZoneOf(PyramidState pyr, int cell) => pyr.Progress.IsHole(cell) ? Zone.Hole : _cellRing[cell] ? Zone.Ring : Zone.Inner;
@@ -398,9 +454,12 @@ namespace Khepri
 
             // Gloves put more bricks into the cells around it: only as many as fit there too.
             int extras = Math.Min(actor.PlaceCount, carry.Bricks) - 1;
+            _extraKinds.Clear();
+            int placedExtras = 0;
             if (extras > 0)
             {
                 int fit = ExtrasThatFit(actor, pyr, carry, cell, pick, extras);
+                placedExtras = fit;
                 if (fit < extras)
                 {
                     if (FChoice == null || FWheel == null) return Skip(cell);
@@ -411,6 +470,10 @@ namespace Khepri
                     FWheel.SetValue(actor, true);
                 }
             }
+
+            // Count what goes in now, so a fast run of places cannot outrun the plan's counts before the server answers.
+            Pending(pyr, cell, Mathf.Clamp((int)pick.Kind, 0, 3));
+            for (int e = 0; e < Math.Min(placedExtras, Math.Min(_extraCells.Count, _extraKinds.Count)); e++) Pending(pyr, _extraCells[e], _extraKinds[e]);
             return true;
         }
 
@@ -454,6 +517,8 @@ namespace Khepri
             int first = Mathf.Clamp((int)pick.Kind, 0, 3);
             if (pick.Engraving == 0 && _uncarved[first] > 0) _uncarved[first]--;
             int fit = 0;
+            _taken.Clear();
+            if (ZoneOf(pyr, cell) == Zone.Inner) _taken[_cellLayer[cell] * 4 + first] = 1;     // the clicked cell's brick counts against the plan too
             foreach (int c in _extraCells)
             {
                 if (c < 0 || c >= _cellLayer.Length) break;
@@ -461,7 +526,12 @@ namespace Khepri
                 for (int k = 3; k >= 0 && kind < 0; k--) if (_uncarved[k] > 0) kind = k;
                 if (kind < 0) break;
                 _uncarved[kind]--;
-                if (_plan.Fit(_cellLayer[c], ZoneOf(pyr, c), new HeldBrick { kind = kind }) == 0) break;
+                Zone z = ZoneOf(pyr, c);
+                int key = _cellLayer[c] * 4 + kind;
+                _taken.TryGetValue(key, out int already);
+                if (_plan.Fit(_cellLayer[c], z, new HeldBrick { kind = kind }, z == Zone.Inner ? already : 0) == 0) break;
+                if (z == Zone.Inner) _taken[key] = already + 1;
+                _extraKinds.Add(kind);
                 fit++;
             }
             return fit < _extraCells.Count ? fit : extras;

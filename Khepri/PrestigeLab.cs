@@ -124,6 +124,7 @@ namespace Khepri
         public bool[] canMake;
         public long[] unlockAt;
         public bool canCarve, canChisel;
+        public int[] innerHave;             // inside bricks of each kind in each layer when this was scored, [layer * 4 + kind]
         public RulesView rules;
     }
 
