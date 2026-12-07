@@ -1080,7 +1080,7 @@ function renderSheet(el, s) {
 }
 
 // ---------------------------------------------------------------- production flow
-const NECK_STAGE = { 'Clay': 'Clay', 'Drying': 'Dry', 'No molds': 'Dry', 'Collecting': 'Collect', 'Refined bricks piling up': 'Collect', 'Refiner idle': 'Refine' };
+const NECK_STAGE = { 'Clay': 'Clay', 'Drying': 'Dry', 'No molds': 'Dry', 'Collecting': 'Collect', 'Refined bricks piling up': 'Collect', 'Refiner idle': 'Refine', 'Refining': 'Refine' };
 function renderFlow(el, s) {
   const m = s.molds, hot = NECK_STAGE[s.plan.bottleneck];
   $('#flowNote').textContent = `${m.total} molds · ${m.cavities} cavities`;

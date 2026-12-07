@@ -33,6 +33,7 @@ namespace Khepri
         // Scribe's Bench
         public bool Scribe = true;
         public float ScribeNoise;           // hand wobble when tracing (0 = exact)
+        public bool ScribeTake = true;      // out-tray full: take the carved bricks into your hands so carving goes on
         public bool ScribeHostNoLimit = true; // as host, lift the 6-carvings-a-minute limit while scribing
 
         // Mason's chisel
@@ -41,6 +42,7 @@ namespace Khepri
 
         // Placing by hand, steered by the followed plan
         public bool Place = true;
+        public bool PlaceGoldEdgeOnly = false; // edges take golden bricks only (no glazed friezes); gold still goes inside
         public bool PlaceFriezeOnly = false;  // a frieze edge takes only friezes (off: friezes first, the plan's kind without one passes)
         public bool PlaceStrictInside = true; // inside a layer only the plan's kinds, up to its count of each (off: any brick not kept for an edge)
 

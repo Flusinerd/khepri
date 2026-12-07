@@ -43,7 +43,7 @@ namespace Khepri
 
         // ---- the plan
         private PrestigeView _view;
-        private bool _strict, _friezeOnly;
+        private bool _strict, _friezeOnly, _goldEdge;
         private PlacePlan _plan;
         public bool GuideOff;               // the guide is switched off in the config: there never is a plan
 
@@ -110,11 +110,12 @@ namespace Khepri
         /// <summary>Called with every snapshot: the view the guide scored last (null = none).</summary>
         public void SetPlan(PrestigeView pv)
         {
-            if (ReferenceEquals(pv, _view) && _strict == S.PlaceStrictInside && _friezeOnly == S.PlaceFriezeOnly) return;
+            if (ReferenceEquals(pv, _view) && _strict == S.PlaceStrictInside && _friezeOnly == S.PlaceFriezeOnly && _goldEdge == S.PlaceGoldEdgeOnly) return;
             _view = pv;
             _strict = S.PlaceStrictInside;
             _friezeOnly = S.PlaceFriezeOnly;
-            _plan = PlacePlan.From(pv, _strict, _friezeOnly);
+            _goldEdge = S.PlaceGoldEdgeOnly;
+            _plan = PlacePlan.From(pv, _strict, _friezeOnly, _goldEdge);
             if (_plan != null && pv.innerHave != null) _plan.spent = Spent;
             _stamp++;
         }

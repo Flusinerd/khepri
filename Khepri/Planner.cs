@@ -198,6 +198,20 @@ namespace Khepri
             RefinerInfo stuck = s.refiners.FirstOrDefault(r => r.outCap > 0 && r.outCount >= r.outCap);
             RefinerInfo starved = s.refiners.FirstOrDefault(r => r.inCount == 0 && !r.working);
 
+            // a refiner whose input is (nearly) full can't take more: the bricks before it wait, and the refiners after it starve.
+            // With molds sitting full that is the stall, not the collecting.
+            RefinerInfo backed = s.refiners.Where(r => r.inCap > 0 && r.inCount >= r.inCap - 1)
+                .OrderByDescending(r => r.secondsPerBrick).FirstOrDefault();
+            if (backed != null && stuck == null)
+            {
+                RefinerInfo waits = s.refiners.FirstOrDefault(r => r != backed && r.inCount == 0 && string.Equals(r.input, backed.output, StringComparison.OrdinalIgnoreCase));
+                p.bottleneck = "Refining";
+                p.bottleneckDetail = $"{backed.name} can't keep up: its input is full ({backed.inCount}/{backed.inCap}) at {backed.secondsPerBrick:0.##} s a brick"
+                    + (waits != null ? $", and the {waits.name} waits on it" : "")
+                    + (ready >= .5 ? $", so {m.ready} of {m.total} molds sit full" : "")
+                    + ". Power it, speed up its cogs, or add another.";
+                return "Refine";
+            }
             if (ready >= .5)
             {
                 p.bottleneck = "Collecting";

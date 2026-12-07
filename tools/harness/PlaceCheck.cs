@@ -162,6 +162,25 @@ namespace Khepri
             _friezeOnly = true;
             Expect(Plan(true, true, bottom).Fit(0, Zone.Hole, Golden) == 0, "F friezes only: uncarved golden stays out");
 
+            // E: gold edges, alone and with friezes only. The plan's edge here is glazed, so a glazed frieze would pass without it.
+            var glazedEdge = new LayerJob { layer = 0, ringNew = 51, ringCarve = 51, ringKind = 2, ringNow = 2, inner = new[] { 0, 0, 40, 60 }, innerCarve = 0 };
+            var ge = new PrestigeView { ready = true, layers = 10, canCarve = true, canMake = new[] { true, true, true, true } };
+            ge.scenarios.Add(new Scenario { id = "test", title = "Test plan", best = true, jobs = new List<LayerJob> { glazedEdge } });
+            var GlazedFrieze = new HeldBrick { kind = 2, carved = true, frieze = true };
+            PlacePlan e0 = PlacePlan.From(ge, true, false, false), e1 = PlacePlan.From(ge, true, true, true), e2 = PlacePlan.From(ge, true, false, true);
+            Expect(e0.Fit(0, Zone.Ring, GlazedFrieze) > 0, "E off: a glazed frieze goes on a glazed edge");
+            Expect(e2.Fit(0, Zone.Ring, GlazedFrieze) == 0 && e2.Fit(0, Zone.Hole, GlazedFrieze) == 0, "E on: no glazed frieze on the edge or in a hole");
+            Expect(e2.Fit(0, Zone.Ring, Glazed) == 0, "E on: no glazed brick on the edge");
+            Expect(e2.Fit(0, Zone.Ring, Golden) > 0 && e2.Fit(0, Zone.Ring, GoldenFrieze) > 0, "E on: golden and golden friezes go on the edge");
+            Expect(Pick(e2, 0, Zone.Ring, Golden, GoldenFrieze) == 1, "E on: a golden frieze goes first");
+            Expect(e2.Fit(0, Zone.Inner, Golden) > 0, "E on: golden still goes inside where the plan puts it");
+            Expect(e0.Fit(0, Zone.Inner, GlazedFrieze) == 0 && e2.Fit(0, Zone.Inner, GlazedFrieze) > 0, "E on: a glazed frieze is no longer kept for the edge, it may go inside");
+            Expect(e2.Fit(0, Zone.Inner, GoldenFrieze) == 0, "E on: golden friezes are still kept for the edge");
+            Expect(e1.Fit(0, Zone.Ring, Golden) == 0 && e1.Fit(0, Zone.Ring, GoldenFrieze) > 0, "E on with friezes only: golden friezes only on the edge");
+            Expect(e2.Fit(5, Zone.Ring, Glazed) == 0 && e2.Fit(5, Zone.Ring, Golden) > 0, "E on: a layer the plan asks nothing of has golden edges too");
+            Expect(e1.Wants(0, Zone.Ring) == "golden frieze bricks", "E edge in words: " + e1.Wants(0, Zone.Ring));
+            Expect(e2.Wants(0, Zone.Inner).EndsWith(", no golden friezes"), "E inside in words: " + e2.Wants(0, Zone.Inner));
+
             Expect(Plan(true, true) != null && Plan(true, true).Fit(0, Zone.Ring, Plain) > 0, "an empty plan holds nothing back");
             Expect(PlacePlan.From(null, true) == null && PlacePlan.From(new PrestigeView(), true) == null, "no view, no plan");
 

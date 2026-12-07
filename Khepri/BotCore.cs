@@ -107,7 +107,7 @@ namespace Khepri
                 Add(_sift.Tick(mode, m && S.Sift));
                 Add(_scrub.Tick(actor, mode, m && S.Scrub));
                 Add(_pour.Tick(m && S.Pour));
-                Add(_scribe.Tick(mode, m && S.Scribe));
+                Add(_scribe.Tick(actor, mode, m && S.Scribe));
                 Add(_chisel.Tick(actor, mode, m && S.Chisel));
                 Add(_place.Tick(actor, m && S.Place));
                 Add(_reEnter.Tick(actor, mode, m && S.ReEnter));

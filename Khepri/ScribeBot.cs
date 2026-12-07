@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Pyramid.Engrave;
 using Pyramid.Player;
+using Pyramid.World;
 using UnityEngine;
 
 namespace Khepri
@@ -26,6 +27,7 @@ namespace Khepri
         private float _finishAt = -1f;   // finish on a later frame than the strokes
         private int _traceFrame;
         private float _retryAt;
+        private float _takeAt;           // next out-tray take may go out
         private int _lastQuality = -1;
         private int _carved;
         private int _seed = 1;
@@ -44,7 +46,7 @@ namespace Khepri
             _log = log;
         }
 
-        public Line Tick(IPlayerMode mode, bool on)
+        public Line Tick(PlayerActions actor, IPlayerMode mode, bool on)
         {
             if (!(mode is EngraveMode em) || em.Ended)
             {
@@ -71,6 +73,10 @@ namespace Khepri
 
             string pattern = em.PatternName ?? "glyph";
             string tally = _carved > 0 ? $" · {_carved} carved, last {_lastQuality}%" : "";
+
+            // A full out-tray refuses every finish: take the carved bricks into the hands first.
+            string blocked = TakeCarved(actor, em, now);
+            if (blocked != null && !em.Busy) return Line.Warn("Scribing", blocked + tally);
 
             if (em.Busy)
             {
@@ -127,6 +133,26 @@ namespace Khepri
             _finishAt = now + (fast ? 0f : 0.25f);
             _traceFrame = Time.frameCount;
             return Line.Active("Scribing", $"traced {pattern} · {q}%{tally}", q / 100f);
+        }
+
+        /// <summary>
+        /// With the out-tray full, takes its carved bricks into the hands (the server only checks the tray is in reach,
+        /// so this works seated at the bench, as host or client). Returns why carving is blocked, or null.
+        /// </summary>
+        private string TakeCarved(PlayerActions actor, EngraveMode em, float now)
+        {
+            CarveTray tray = em.Bench != null ? em.Bench.OutTray : null;
+            if (tray == null || tray.DisplayCount < tray.Capacity) return null;
+            if (!S.ScribeTake) return "out-tray full: take the carved bricks";
+            PlayerCarry c = actor != null ? actor.Carry : null;
+            if (c == null || !c.CanTakeBricks || c.StackSpace <= 0) return "out-tray full and your hands can't take more: set the carved bricks down";
+            if (now >= _takeAt)
+            {
+                _takeAt = now + 0.5f;
+                if (actor.UseStation(tray, new StationOffer { Action = CarveTray.ActionTake, Payload = c.StackSpace }) != 0)
+                    _retryAt = Mathf.Min(_retryAt, now + 0.3f);   // a refused finish goes again right after
+            }
+            return null;
         }
 
         /// <summary>

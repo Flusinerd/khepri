@@ -88,7 +88,8 @@ namespace Khepri
                         O("Scrub", "Polishes at the stone's pace", () => _s.Scrub, v => _s.Scrub = v).Hot(() => _s.ScrubKey).With(
                             O("Turbo", "Up to the server's limit", () => _s.ScrubTurbo, v => _s.ScrubTurbo = v)),
                         O("Pour", "Tea to the ratio and line", () => _s.Pour, v => _s.Pour = v).Hot(() => _s.PourKey),
-                        O("Scribe", "Traces the glyph, then Finish", () => _s.Scribe, v => _s.Scribe = v).Hot(() => _s.ScribeKey),
+                        O("Scribe", "Traces the glyph, then Finish", () => _s.Scribe, v => _s.Scribe = v).Hot(() => _s.ScribeKey).With(
+                            O("Take carved", "Empties a full out-tray into your hands", () => _s.ScribeTake, v => _s.ScribeTake = v)),
                         O("Chisel", "Perfect blows, pries it out", () => _s.Chisel, v => _s.Chisel = v).Hot(() => _s.ChiselKey),
                         O("Re-enter", "Back on after a kick", () => _s.ReEnter, v => _s.ReEnter = v),
                     }
@@ -115,7 +116,8 @@ namespace Khepri
                     {
                         O("Plan place", "Aim follows the guide's plan", () => _s.Place, v => _s.Place = v).Hot(() => _s.PlaceKey).With(
                             O("Strict", "Inside: the plan's kinds and counts", () => _s.PlaceStrictInside, v => _s.PlaceStrictInside = v),
-                            O("Friezes only", "Frieze edges refuse plain bricks", () => _s.PlaceFriezeOnly, v => _s.PlaceFriezeOnly = v)),
+                            O("Friezes only", "Frieze edges refuse plain bricks", () => _s.PlaceFriezeOnly, v => _s.PlaceFriezeOnly = v),
+                            O("Gold edges", "Edges take golden bricks only", () => _s.PlaceGoldEdgeOnly, v => _s.PlaceGoldEdgeOnly = v)),
                         O("Trebuchet", "Launches when the arm is back", () => _s.Trebuchet, v => _s.Trebuchet = v),
                     }
                 },

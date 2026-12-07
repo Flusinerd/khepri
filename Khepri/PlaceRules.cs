@@ -37,6 +37,7 @@ namespace Khepri
         public bool canCarve;
         public bool strictInside = true;
         public bool friezeOnly;             // a frieze edge takes nothing but friezes (off: friezes first, the plan's kind without one passes)
+        public bool goldEdgeOnly;           // edges and their holes take golden bricks only (a glazed frieze stays off); gold still goes inside
         public int friezeKind = -1;         // frieze bricks of this kind or better are kept for an edge (-1 = no edge wants friezes)
         public int usedMask;                // kinds the plan has a cell for somewhere, one bit per kind
         public int bestNow = 3;             // the best kind the crew can make right now
@@ -48,11 +49,11 @@ namespace Khepri
         public System.Func<int, int, int> spent;
 
         /// <summary>Null while there is no plan to follow.</summary>
-        public static PlacePlan From(PrestigeView pv, bool strictInside, bool friezeOnly = false)
+        public static PlacePlan From(PrestigeView pv, bool strictInside, bool friezeOnly = false, bool goldEdgeOnly = false)
         {
             Scenario best = pv != null && pv.ready ? pv.scenarios.FirstOrDefault(x => x.best) : null;
             if (best == null || best.jobs == null || pv.layers <= 0) return null;
-            var p = new PlacePlan { title = best.title, canCarve = pv.canCarve, strictInside = strictInside, friezeOnly = friezeOnly, layers = new LayerWant[pv.layers] };
+            var p = new PlacePlan { title = best.title, canCarve = pv.canCarve, strictInside = strictInside, friezeOnly = friezeOnly, goldEdgeOnly = goldEdgeOnly, layers = new LayerWant[pv.layers] };
             if (pv.canMake != null && pv.canMake.Length >= 4)
                 while (p.bestNow > 0 && !pv.canMake[p.bestNow]) p.bestNow--;
             foreach (LayerJob j in best.jobs)
@@ -84,6 +85,7 @@ namespace Khepri
         /// </summary>
         public int Fit(int layer, Zone zone, HeldBrick b, int extra = 0)
         {
+            if (goldEdgeOnly && zone != Zone.Inner && b.kind < 3) return 0;    // edges are golden only
             LayerWant w = layers != null && layer >= 0 && layer < layers.Length ? layers[layer] : null;
             if (w == null) return 10 + b.kind;                                  // nothing asked there: anything goes
             if (zone != Zone.Inner)
@@ -114,16 +116,17 @@ namespace Khepri
         public int Left(int layer, LayerWant w, int kind) => w.innerLeft[kind] - (spent != null ? System.Math.Max(0, spent(layer, kind)) : 0);
 
         /// <summary>A frieze brick the plan needs on an edge: it does not go inside.</summary>
-        private bool Reserved(HeldBrick b) => b.frieze && friezeKind >= 0 && b.kind >= friezeKind;
+        private bool Reserved(HeldBrick b) => b.frieze && friezeKind >= 0 && b.kind >= (goldEdgeOnly ? 3 : friezeKind);
 
         /// <summary>What a cell takes, in words: "golden frieze bricks", "glazed or golden bricks".</summary>
         public string Wants(int layer, Zone zone)
         {
             LayerWant w = layers != null && layer >= 0 && layer < layers.Length ? layers[layer] : null;
-            if (w == null) return "any brick";
+            if (w == null) return zone != Zone.Inner && goldEdgeOnly ? "golden bricks" : "any brick";
             if (zone != Zone.Inner)
             {
                 int min = zone == Zone.Hole ? w.holeMin : w.ringMin;
+                if (goldEdgeOnly) min = 3;
                 if (min < 0) return "any brick";
                 string frieze = w.ringFrieze && canCarve && friezeOnly ? " frieze" : "";
                 string edge = min >= 3 ? $"golden{frieze} bricks" : $"{Kind[min]}{frieze} bricks or better";
@@ -142,7 +145,7 @@ namespace Khepri
             if (kinds.Count == 0) return "nothing more: the plan's bricks for this inside are in";
             string list = string.Join(" or ", kinds) + " bricks";
             if (!strictInside) list += " (others pass)";
-            return friezeKind >= 0 ? list + ", no friezes" : list;
+            return friezeKind >= 0 ? list + (goldEdgeOnly ? ", no golden friezes" : ", no friezes") : list;
         }
 
         public static string ZoneName(Zone z) => z == Zone.Ring ? "edge" : z == Zone.Hole ? "hole" : "inside";

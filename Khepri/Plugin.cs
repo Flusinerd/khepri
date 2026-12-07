@@ -12,7 +12,7 @@ namespace Khepri
     {
         public const string Guid = "local.khepri";
         public const string Name = "Khepri";
-        public const string Version = "0.12.0";
+        public const string Version = "0.12.1";
 
         private readonly List<Action> _writeBack = new List<Action>();
 
@@ -48,6 +48,7 @@ namespace Khepri
             s.TurboMargin = F("Scrub", "TurboMargin", 1.2f, "Safety factor on the server's minimum gap between scrubs (1.0 = right at the limit, 2x speed; 1.2 = about 1.67x).");
 
             s.Scribe = Toggle("Scribe", "Enabled", true, "Trace the glyph on the Scribe's Bench and finish the carving.", () => s.Scribe);
+            s.ScribeTake = Toggle("Scribe", "TakeCarved", true, "When the bench's out-tray is full, take the carved bricks into your hands (while your stack has room) so the next carving can finish. Works as host and client.", () => s.ScribeTake);
             s.ScribeHostNoLimit = B("Scribe", "HostNoLimit", true, "As host, raise the archive's carve limit (6 a minute, 3 at once) to 6000 a minute for every player for as long as you host, and let the Scribe bot work without pauses. As a client Khepri waits for the server's limit instead.");
             s.ScribeNoise = F("Scribe", "Noise", 0f, "Hand wobble when tracing (0 = exact, about 1-3 looks hand-made and lowers the score a little).");
 
@@ -55,6 +56,7 @@ namespace Khepri
             s.ChiselAutoPry = B("Chisel", "AutoPry", true, "Pry the loose brick out automatically. This pays the price the game shows from your own coins, only if you carry enough.");
 
             s.Place = Toggle("Place", "Enabled", true, "Plan-aware placing by hand: the aim skips cells nothing in your hands belongs in, and the brick the followed plan wants for the aimed cell goes in (right kind on the edge, friezes kept for edges). Needs the guide ([Planner] Enabled). Works as host and client.", () => s.Place);
+            s.PlaceGoldEdgeOnly = Toggle("Place", "GoldEdgeOnly", false, "Edges and their chiselled holes take golden bricks only: a glazed frieze (or any brick below golden) stays off the edge. Golden bricks still go inside where the plan puts them. Works with Friezes only: then a frieze edge takes golden frieze bricks only.", () => s.PlaceGoldEdgeOnly);
             s.PlaceFriezeOnly = Toggle("Place", "FriezeOnly", false, "Where the plan carves an edge, place only frieze bricks there (and in its chiselled holes). Off: a frieze in your hands goes first, a brick of the plan's kind without one still goes in and is recut later.", () => s.PlaceFriezeOnly);
             s.PlaceStrictInside = Toggle("Place", "StrictInside", true, "Inside a layer, follow the plan exactly: only the kinds it puts there, and no more of each than it places there (300 plain bricks means the 301st stays out, fast placing and gloves included). Off: any brick goes inside unless the plan keeps it for an edge.", () => s.PlaceStrictInside);
 
