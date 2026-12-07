@@ -17,6 +17,58 @@ namespace Khepri
     internal static class Program
     {
         // The game's own assemblies are loaded from its folder (set PYRAMIDS_GAME_DIR if it is installed elsewhere).
+        /// <summary>
+        /// A made-up power grid for the dashboard's machine view (the real numbers come from the game's tuning asset):
+        /// a treadwheel geared down too far, a water wheel short of capacity, a crank that stalls, a loose machine.
+        /// </summary>
+        private static PowerInfo SamplePower()
+        {
+            var p = new PowerInfo { cogMaxRatio = new[] { 3f, 5f, 8f }, cogMinRatio = new[] { 0.5f, 0.25f, 0.25f }, cogUpgradePrice = new[] { 250L, 900L }, cogLevelNow = 2, maxRpm = 256 };
+            PowerSpec Spec(string id, string name, bool src, int k, float baseRpm = 8, float rpmRef = 16, float rpmCap = 32, bool req = false, bool driven = false)
+            {
+                var sp = new PowerSpec { id = id, name = name, source = src, perRpm = k, baseRpm = baseRpm, rpmRef = rpmRef, rpmCap = rpmCap, boost = 1, requiresPower = req, driven = driven };
+                p.specs.Add(sp);
+                return sp;
+            }
+            PowerSpec tread = Spec("Treadwheel", "Treadwheel", true, 20), water = Spec("WaterWheel", "Nile Water Wheel", true, 30), crank = Spec("HandCrank", "Hand Crank", true, 8);
+            PowerSpec wheel = Spec("PolishingWheel", "Polishing Wheel", false, 6), press = Spec("BrickPress", "Brick Press", false, 6, req: true, rpmCap: 32);
+            PowerSpec kiln = Spec("GlazeKiln", "Glaze Kiln", false, 8), hand = Spec("GearedHand", "Geared Hand", false, 6), mud = Spec("MudWheel", "Mud Wheel", false, 6);
+            PowerSpec stone = Spec("PolishingStone", "Polishing Stone", false, 6, driven: true);
+            void M(PowerSpec sp, string stage, int net, float rpm, float exp, float nominal = 0, float mult = 1)
+            {
+                float p01 = rpm >= sp.minRpm && rpm > 0 ? Math.Min(rpm, sp.rpmCap) / sp.rpmRef : 0;
+                p.machines.Add(new PowerMachine
+                {
+                    id = sp.id, name = sp.name, stage = stage, source = sp.source, net = net, rpm = rpm, exp = exp,
+                    stress = sp.source ? (int)(sp.perRpm * rpm * mult) : (int)Math.Ceiling(sp.perRpm * rpm),
+                    speed = sp.source ? 1 : sp.requiresPower || sp.driven ? p01 : 1 + sp.boost * p01,
+                    perRpm = sp.perRpm, rpmRef = sp.rpmRef, rpmCap = sp.rpmCap, minRpm = sp.minRpm, boost = sp.boost, baseRpm = sp.baseRpm,
+                    requiresPower = sp.requiresPower, driven = sp.driven, nominalRpm = nominal, capMult = mult,
+                });
+            }
+            // 101: a runner on a treadwheel (28 rpm), geared down to x0.5: plenty of capacity left
+            p.nets.Add(new PowerNet { id = 101, status = "Running", rpm = 28, maxRpm = 28, capacity = 560, usage = 168 });
+            M(tread, "Power", 101, 28, 0, 28);
+            M(wheel, "Refine", 101, 14, -1);
+            M(press, "Dry", 101, 14, -1);
+            p.cogs.Add(new PowerCog { key = 5001, net = 101, ratio = 0.5f, minRatio = 0.5f, maxRatio = 3, inRpm = 28, outRpm = 14, level = 0, maxLevel = 2, upgradePrice = 250, drive = "Driven", capacity = 560, capacityOut = 1120, live = true });
+            // 202: a water wheel with tenders (8 rpm, x1.25 capacity) geared up x2: the most it carries is about x2.68
+            p.nets.Add(new PowerNet { id = 202, status = "Running", rpm = 8, maxRpm = 8, capacity = 300, usage = 224 });
+            M(water, "Power", 202, 8, 0, 8, 1.25f);
+            M(kiln, "Refine", 202, 16, 1);
+            M(hand, "Collect", 202, 16, 1);
+            p.cogs.Add(new PowerCog { key = 5002, net = 202, ratio = 2, minRatio = 0.25f, maxRatio = 5, inRpm = 8, outRpm = 16, level = 1, maxLevel = 2, upgradePrice = 900, drive = "Driven", capacity = 300, capacityOut = 150, live = true });
+            // 303: a hand crank (8 rpm) geared x3 onto two mud wheels: too much load, it stalls
+            p.nets.Add(new PowerNet { id = 303, status = "Overstressed", rpm = 0, maxRpm = 8, capacity = 64, usage = 288 });
+            M(crank, "Power", 303, 0, 0, 8);
+            M(mud, "Clay", 303, 0, 1.585f);
+            M(mud, "Clay", 303, 0, 1.585f);
+            p.cogs.Add(new PowerCog { key = 5003, net = 303, ratio = 3, minRatio = 0.5f, maxRatio = 3, inRpm = 0, outRpm = 0, level = 0, maxLevel = 2, upgradePrice = 250, drive = "Driven", capacity = 64, capacityOut = 21, live = false });
+            // a Polishing Stone on no shaft
+            M(stone, "Refine", -1, 0, 0);
+            return p;
+        }
+
         private static readonly string Managed = Path.Combine(
             Environment.GetEnvironmentVariable("PYRAMIDS_GAME_DIR") ?? @"D:\SteamLibrary\steamapps\common\How They Built the Pyramids",
             "Pyramid_Data", "Managed");
@@ -62,7 +114,7 @@ namespace Khepri
             string pin = args.Length > 6 && args[6] != "auto" ? args[6] : "";
 
             var q = new LabInput { goal = goal, pin = pin, rules = PrestigeRules.Defaults(), ratePerMin = rates, anyRatePerMin = rates.Max() };
-            var s = new Snapshot { ok = true, host = true, phase = "Building", version = "0.11.1", goal = goal, pin = pin, layerCount = 26, coinMult = 1, dryMult = 1, refineMult = 1 };
+            var s = new Snapshot { ok = true, host = true, phase = "Building", version = "0.12.0", goal = goal, pin = pin, layerCount = 26, coinMult = 1, dryMult = 1, refineMult = 1 };
             var owned = new Dictionary<string, int>();
             var carvings = new List<PrestigeCarving>();
             double active;
@@ -155,6 +207,7 @@ namespace Khepri
                 s.refiners.Add(new RefinerInfo { name = "Polishing Wheel", input = "Plain", output = "Polished", inCount = 12, inCap = 40, outCount = 8, outCap = 40, working = true, secondsPerBrick = 2 });
             if (owned.ContainsKey("GlazeKiln"))
                 s.refiners.Add(new RefinerInfo { name = "Glaze Kiln", input = "Polished", output = "Glazed", inCount = 20, inCap = 20, outCount = 31, outCap = 60, working = true, secondsPerBrick = 3 });
+            if (s.refiners.Count > 0) s.power = SamplePower();
             s.teamUps.Add(new TeamUpInfo { type = "SunDryingLore", name = "Sun-Drying Lore", desc = "Molds dry 20% faster per level.", level = 1, max = 4, price = 900, gate = 0 });
             s.teamUps.Add(new TeamUpInfo { type = "GymGear", name = "Gym Gear", desc = "Training XP for everyone.", level = 0, max = 5, price = 400, gate = 0 });
 

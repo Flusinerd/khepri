@@ -22,7 +22,7 @@ Everything runs on your own client through the game's own input paths (the mini-
 | **Weight bench** | F7 | Presses while the needle is in the perfect zone. At high combos it presses on the frame closest to the centre. `SnapMode` uses the game's own auto-perfect hook instead. |
 | **Gold sifting** | F9 | Uses the game's auto-perfect hook, which presses only within half the perfect window of each peak. Takes the gold chips when the bowl blocks washing. If your hands are full, it says so and backs off. |
 | **Polishing stone** | F10 | Scrubs at a pace the stone accepts (the server rejects faster scrubs). Puts mud bricks from your hands on the stone and takes polished bricks when the pile is full and your hands are empty. **Turbo scrub** (chip, off by default) sends at the server's accepted pace instead of the game client's, about 1.67× faster with the default `TurboMargin` 1.2 (1.0 = 2×). Moving the mouse faster doesn't help: the game finishes at most one brick per stone interval. |
-| **Scribe's Bench** | F3 | Traces the glyph on the brick, including a frieze's top and bottom lines, with the chisel that matches each guide stroke, then presses Finish. It keeps going while there are bricks in the in-tray. The server scores the carving itself, so it works as host or client. `Scribe.Noise` adds hand wobble. It never finishes a drawing you started yourself. The archive allows 6 carvings a minute per player (burst of 3). As a client Khepri waits for that, with a countdown. As host `Scribe.HostNoLimit` (on by default) lifts the limit while Khepri scribes and restores it when you leave. |
+| **Scribe's Bench** | F3 | Traces the glyph on the brick, including a frieze's top and bottom lines, with the chisel that matches each guide stroke, then presses Finish. It keeps going while there are bricks in the in-tray. The server scores the carving itself, so it works as host or client. `Scribe.Noise` adds hand wobble. It never finishes a drawing you started yourself. The archive allows 6 carvings a minute per player (burst of 3). As a client Khepri waits for that, with a countdown. As host `Scribe.HostNoLimit` (on by default) raises it to 6000 a minute for every player for as long as you host, so your co-op clients scribe without waiting too. Khepri then also drops its own pauses: it finishes on the frame after tracing and traces the next glyph as soon as it arrives. |
 | **Chisel** | F2 | When you chisel a brick out of the pyramid, strikes every mallet blow perfect (with **Fast chisel**, without charging it; see *Server's slack*). Once the brick is loose it pries it out, paying the price the game shows from your own coins, and only if you carry enough. `Chisel.AutoPry = false` leaves the paid pry to you. |
 | **Place by plan** | chip | While you place bricks by hand, the plan the guide follows decides what goes where. The aim skips cells nothing in your hands belongs in, and the brick the plan wants for the aimed cell goes in, whatever is on top of your stack. A card names what the aimed cell takes, or why Khepri holds back. See *Placing by plan* below. |
 | **Molds** | chip | Where you stand, never moving you: at a clay pit with the pot out it scoops at the pace the server accepts until the pot is full. Near molds it pours into each filling mold in reach, collects ready bricks while your stack has room (switch that off with the **Pick up** chip), and (with **Blow**) blows on the drying mold closest to ready, or fans as many as the Hand Fan reaches, closest to ready first. It steps aside while you do it by hand. See *World helpers* below. |
@@ -74,7 +74,7 @@ The server checks some things only against a cap, not how you got there. Khepri 
 | **Fast scoop** | One scoop per 0.8 of the scoop interval. | The mold helper scoops with a margin of 1.03 over that instead of `Mold.ScoopMargin` (1.15): about 12% faster. |
 | **Fast chisel** | The server takes each blow's grade as sent and only spaces blows (0.22 s); the pry must wait 0.55 s a joint. | Each perfect blow is struck as soon as the next one is allowed, without charging it, and the pry starts once the minimum time is up: about 30% faster. |
 
-Polishing at the server's pace is the older **Turbo** chip (one scrub per half interval). Scribing has no such slack: the server scores the drawing itself and limits carvings per connection (6 a minute). Only the host can lift that (**Scribe**, `Scribe.HostNoLimit`).
+Polishing at the server's pace is the older **Turbo** chip (one scrub per half interval). Scribing has no such slack: the server scores the drawing itself and limits carvings per connection (6 a minute). Only the host can lift that, for everyone while it hosts (`Scribe.HostNoLimit`).
 
 ## Guide (second monitor)
 
@@ -93,7 +93,7 @@ Pick a goal at the top. The choice is saved.
 
 You can also follow any other plan: press **Follow** on its row in *Plans compared*. Everything on the page (Do next, the stages, the work per layer) switches to it, and the row the goal would have picked is marked. **Pin** keeps the goal's own pick even when the goal would later move on. A goal button, or *Back to the goal's pick*, hands the choice back. The pick is saved.
 
-What the page shows, in three tabs (the one you pick is remembered). Your coins and coin income sit in the top bar.
+What the page shows, in four tabs (the one you pick is remembered). Your coins and coin income sit in the top bar.
 
 **Now** fits one screen:
 
@@ -108,6 +108,15 @@ What the page shows, in three tabs (the one you pick is remembered). Your coins 
 - **Prestige now**: score, grade and rank ladder, the time tiers with markers for now and for the end of the plan, and what crowning with one player online would change.
 - **Score sheet**: the lines the game would score now, and what each open bonus is still worth.
 - **Pyramid shell**: every layer's edge and inside by brick kind, with friezes and plain outside bricks. **Work** lists what the followed plan still asks of each layer: inside bricks by kind, edge bricks, swaps now and later, friezes.
+
+**Machines**: the power grid as it turns right now, read from the game (as host or client):
+
+- **Upgrade first**: what gains the most output, best first. The stage the production line waits on counts double and is marked *bottleneck*. Each entry says what to do (set a Speed Cogs box to a ratio, upgrade the cogs first, add a source, put a machine on a shaft) and what it changes in rpm and speed.
+- **Machines**: every machine on a socket with the rpm it turns at, the rpm where it reaches its top speed, its speed now against its most (×1 without power for machines power only boosts), and its state: top speed, a share of it, past its top (more stress, no more speed), on an overloaded shaft, or not on a shaft at all.
+- **Shafts**: each network with its sources, its load against what the sources carry, and every Speed Cogs box with its level, ratio range, rpm in and out, and the ratio it should be set to.
+- **Speed Cogs calculator**: pick a source (its rpm and capacity come from the game, a treadwheel runner is assumed at 28 rpm), tenders or crew, a machine and how many. It gives the cog ratio, the cog level it needs and what that costs, the rpm, the speed, the load, and how many of those machines one source drives at full speed.
+
+The game's rules behind it: a machine's speed is min(rpm, top rpm) / its reference rpm (a booster adds that to ×1), each machine uses its stress per rpm times its rpm, a shaft stops when its sources cannot carry that, and Speed Cogs multiply the rpm on their out side in steps of 0.25 (up to ×3, ×5 or ×8 by level). So the best ratio puts each machine at its top rpm, as far as the sources carry it.
 
 Times are also given as clock times (when the plan is done, when the time tier ends), assuming you play straight through. The browser tab shows grade, score and the time left in the tier.
 

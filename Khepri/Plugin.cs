@@ -12,7 +12,7 @@ namespace Khepri
     {
         public const string Guid = "local.khepri";
         public const string Name = "Khepri";
-        public const string Version = "0.11.1";
+        public const string Version = "0.12.0";
 
         private readonly List<Action> _writeBack = new List<Action>();
 
@@ -48,7 +48,7 @@ namespace Khepri
             s.TurboMargin = F("Scrub", "TurboMargin", 1.2f, "Safety factor on the server's minimum gap between scrubs (1.0 = right at the limit, 2x speed; 1.2 = about 1.67x).");
 
             s.Scribe = Toggle("Scribe", "Enabled", true, "Trace the glyph on the Scribe's Bench and finish the carving.", () => s.Scribe);
-            s.ScribeHostNoLimit = B("Scribe", "HostNoLimit", true, "As host, lift the archive's carve limit (6 a minute) while Khepri scribes; restored when you leave the bench. As a client Khepri waits for the server's limit instead.");
+            s.ScribeHostNoLimit = B("Scribe", "HostNoLimit", true, "As host, raise the archive's carve limit (6 a minute, 3 at once) to 6000 a minute for every player for as long as you host, and let the Scribe bot work without pauses. As a client Khepri waits for the server's limit instead.");
             s.ScribeNoise = F("Scribe", "Noise", 0f, "Hand wobble when tracing (0 = exact, about 1-3 looks hand-made and lowers the score a little).");
 
             s.Chisel = Toggle("Chisel", "Enabled", true, "Strike perfect mallet blows when chiseling a brick out of the pyramid.", () => s.Chisel);

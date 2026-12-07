@@ -366,6 +366,30 @@
   @keyframes toast { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
 
+  /* ---------- machines: speed, networks, cog calculator */
+  .prio { display: flex; flex-direction: column; gap: 8px; }
+  .status.pr { align-items: center; }
+  .status.pr .rank { font-weight: 700; color: var(--text-3); width: 14px; text-align: right; flex: none; font-size: 12px; }
+  .status.pr b .badge { margin-left: 6px; vertical-align: 1px; }
+  .badge.hot { color: var(--warn); border-color: var(--warn); }
+  table.mach td { vertical-align: middle; }
+  table.mach .meter { height: 4px; margin-top: 5px; min-width: 90px; }
+  table.mach tr.hot td { background: rgba(242, 167, 60, .05); }
+  .meter.bad > i { background: var(--crit); }
+  .net { padding: 12px 0; border-top: 1px solid var(--hair); display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
+  .net:first-child { border-top: 0; padding-top: 0; }
+  .net .nh { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .net .nh b { font-size: 13.5px; font-weight: 650; }
+  .net .cap { display: flex; justify-content: space-between; color: var(--text-3); font-size: 11.5px; margin-top: 3px; }
+  .cog { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; background: var(--well); border: 1px solid var(--hair); border-radius: 8px; padding: 6px 10px; }
+  .cog svg { width: 13px; height: 13px; margin-right: 6px; vertical-align: -2px; color: var(--gold); }
+  .calc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; margin-bottom: 14px; }
+  .calc label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); font-weight: 700; }
+  .calc select, .calc input { all: unset; box-sizing: border-box; width: 100%; background: var(--well); border: 1px solid var(--hair-2); border-radius: 8px; padding: 6px 9px;
+    font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--text); font-weight: 500; }
+  .calc select option { background: var(--card-2); color: var(--text); }
+  .calc select:focus, .calc input:focus { border-color: var(--gold-2); }
+
   @media (max-width: 1400px) {
     .grid { grid-auto-flow: dense; }
     .grid > * { order: 9; }
@@ -452,6 +476,7 @@
     <button class="vt" data-v="now" role="tab">Now</button>
     <button class="vt" data-v="plans" role="tab">Plans</button>
     <button class="vt" data-v="score" role="tab">Score</button>
+    <button class="vt" data-v="machines" role="tab">Machines</button>
   </nav>
 
   <div id="body"><div class="waiting"><div><svg style="color:var(--gold)"><use href="#i-scarab"/></svg><b>Waiting for the game</b>Start the game with Khepri installed. This page updates by itself.</div></div></div>
@@ -774,6 +799,10 @@ function render() {
   section('plans', [p && p.scenarios.map(x => ({ ...x, jobs: 0 })), p && p.total, s.pin, p && p.pin, p && p.pinMissing, pendingPlan], renderPlans);
   section('sheet', [p && p.lines, p && p.objectives, p && p.total], renderSheet);
   section('flow', [s.molds, s.refiners, s.roles, pl.bottleneck, s.bricksPerSec], renderFlow);
+  section('prio', [s.power, pl.bottleneck], renderPrio);
+  section('mach', [s.power, pl.bottleneck], renderMachines);
+  section('nets', [s.power], renderNets);
+  section('calc', [s.power && s.power.specs, s.power && s.power.cogMaxRatio], renderCalc);
   section('soon', [pl.upcoming && pl.upcoming.slice(0, 3).map(u => [u.name, u.at, Math.round(u.inSeconds / 30)]), s.placed], renderSoon);
   section('inputs', [p && [p.ratePerMin, p.crew, p.carvePerMin, p.chiselSeconds, p.holes, p.handShare, p.handRoom, p.activeExact, p.sourcesExact, Math.round(p.activeSeconds / 10), Math.round(p.ms / 25), p.canMake, p.canCarve], s.placed], renderInputs);
 }
@@ -803,6 +832,15 @@ function buildLayout() {
     <section class="card s4"><header><h2>Score sheet</h2><span class="note">as the game scores it now</span></header><div id="sheet"></div></section>
     <section class="card s4"><header><h2>Pyramid shell</h2><span class="note" id="shellNote"></span><span class="grow"></span>
       <span class="chips" id="shellModes"><button class="chip" data-m="edge">Edge</button><button class="chip" data-m="inside">Inside</button><button class="chip" data-m="work">Work</button><button class="chip" data-m="table">Table</button></span></header><div id="shell"></div></section>
+  </div>
+
+  <div class="grid view" data-view="machines">
+    <section class="card s12"><header><h2>Upgrade first</h2><span class="note" id="prioNote"></span></header><div id="prio"></div></section>
+    <section class="card s7"><header><h2>Machines</h2><span class="note" id="machNote"></span></header><div class="tbl-wrap free"><div id="mach"></div></div></section>
+    <div class="s5 col">
+      <section class="card"><header><h2>Shafts</h2><span class="note" id="netNote"></span></header><div id="nets"></div></section>
+      <section class="card"><header><h2>Speed Cogs calculator</h2><span class="note">one source, one kind of machine</span></header><div id="calc"></div></section>
+    </div>
   </div>`;
   $('#shellModes').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { ui.shell = b.dataset.m; render(); } });
   $('#copyPlan').addEventListener('click', e => {
@@ -817,7 +855,7 @@ function buildLayout() {
 }
 
 // ---------------------------------------------------------------- views (tabs) and the coin count in the top bar
-const VIEWS = ['now', 'plans', 'score'];
+const VIEWS = ['now', 'plans', 'score', 'machines'];
 let view = VIEWS.includes(localStorage.getItem('khepri.view')) ? localStorage.getItem('khepri.view') : 'now';
 function showView() {
   document.querySelectorAll('#views .vt').forEach(b => { const on = b.dataset.v === view; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
@@ -1100,6 +1138,286 @@ function renderInputs(el, s) {
     ['Last run', `${Math.round(p.ms || 0)} ms`, `${p.scenarios.length} plans over ${num(s.totalCells)} cells`],
   ];
   el.innerHTML = `<dl class="kv">${rows.map(([k, v, d]) => `<div><dt>${esc(k)}${d ? `<small>${esc(d)}</small>` : ''}</dt><dd class="num">${esc(v)}</dd></div>`).join('')}</dl>`;
+}
+
+// ---------------------------------------------------------------- machines: actual speed, networks, Speed Cogs
+// The game's rules (PowerMath / PowerGrid): a machine's speed is min(rpm, rpmCap) / rpmRef (a booster: 1 + boost x that);
+// past rpmCap it only uses more stress. Each machine uses perRpm x rpm stress; a network stops when its sources cannot carry
+// that. Speed Cogs multiply the rpm on their out side, from their level's lowest to highest ratio, in steps of 0.25.
+const log2 = x => Math.log(x) / Math.LN2;
+const Q = 0.25;
+const ratioText = r => {
+  if (!(r > 0)) return '×0';
+  if (r >= 0.999) return '×' + (Math.abs(r - Math.round(r)) < 1e-3 ? Math.round(r) : +r.toFixed(2));
+  const inv = 1 / r;
+  return Math.abs(inv - Math.round(inv)) < 1e-3 ? '÷' + Math.round(inv) : '×' + +r.toFixed(2);
+};
+const rpmText = r => (Math.abs(r - Math.round(r)) < 0.05 ? Math.round(r) : fix(r, r < 10 ? 2 : 1)) + ' rpm';
+const isDriven = m => m.requiresPower || m.driven;
+const topSpeed = m => isDriven(m) ? m.rpmCap / m.rpmRef : 1 + m.boost * m.rpmCap / m.rpmRef;
+const speedAt = (m, rpm) => {
+  const p = rpm > 0 && rpm >= (m.minRpm || 0) ? Math.min(rpm, m.rpmCap) / m.rpmRef : 0;
+  return isDriven(m) ? p : 1 + m.boost * p;
+};
+const STOPPED = { Overstressed: 'overloaded, so it stands still', Jammed: 'jammed: two cogs disagree in a loop', Overspeed: 'geared past the top speed, so it stands still', Idle: 'not turning: no source is running' };
+const STAGE_WORD = { Clay: 'clay', Dry: 'bricks', Collect: 'collecting', Refine: 'refining', Gold: 'gold', Place: 'placing', Power: 'power', Train: 'training' };
+const listNames = ms => {
+  const c = {};
+  for (const m of ms) c[m.name] = (c[m.name] || 0) + 1;
+  const parts = Object.entries(c).map(([n, k]) => k > 1 ? `${k} ${n}s` : n);
+  return parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0] || '';
+};
+const levelFor = (r, pw) => {
+  for (let l = 0; l < pw.cogMaxRatio.length; l++) if (pw.cogMaxRatio[l] >= r - 1e-6 && pw.cogMinRatio[l] <= r + 1e-6) return l;
+  return pw.cogMaxRatio.length - 1;
+};
+
+/** The ratio that brings the machines behind a cog to their top speed, as far as the sources carry them. */
+function bestRatio(pw, base, users, otherStress, cap, haveLevel) {
+  const perRatio = users.reduce((a, m) => a + m.perRpm * base, 0);
+  const want = Math.min(...users.map(m => m.rpmCap)) / base;
+  const fit = perRatio > 0 ? (cap - otherStress) / perRatio : Infinity;
+  const lo = pw.cogMinRatio[pw.cogMinRatio.length - 1], hi = pw.cogMaxRatio[pw.cogMaxRatio.length - 1];
+  let r = want <= fit ? Math.ceil(want / Q - 1e-6) * Q : Math.floor(fit / Q + 1e-6) * Q;
+  if (r * perRatio + otherStress > cap && r - Q >= lo) r -= Q;         // a step up past the top speed must still fit
+  r = Math.max(lo, Math.min(hi, r));
+  const level = Math.max(haveLevel, levelFor(r, pw));
+  let price = 0;
+  for (let l = haveLevel; l < level; l++) price += (pw.cogUpgradePrice || [])[l] || 0;
+  return { ratio: r, level, price, fits: r * perRatio + otherStress <= cap, short: want > fit + 1e-9, want, fit,
+    needCap: Math.ceil(want * perRatio + otherStress) };
+}
+
+/** Networks with their sources, machines and cogs, and what each cog should be set to. */
+function analysePower(s) {
+  const pw = s.power;
+  if (!pw) return null;
+  const nets = pw.nets.map((n, i) => ({ ...n, no: i + 1, sources: [], users: [], cogs: [] }));
+  const byId = new Map(nets.map(n => [n.id, n]));
+  const machines = pw.machines.map(m => ({ ...m }));
+  for (const m of machines) { const n = byId.get(m.net); if (n) (m.source ? n.sources : n.users).push(m); }
+  for (const c0 of pw.cogs) { const n = byId.get(c0.net); if (n) n.cogs.push({ ...c0 }); }
+  for (const n of nets) {
+    n.label = (listNames(n.sources) || 'Shaft') + (nets.filter(x => listNames(x.sources) === listNames(n.sources)).length > 1 ? ' #' + n.no : '');
+    const own = x => x.nominalRpm || x.rpm || x.baseRpm || 0;
+    n.r0 = n.maxRpm > 0 ? n.maxRpm : Math.max(0, ...n.sources.map(x => own(x) / Math.pow(2, x.exp || 0)));
+    n.cap = Math.max(n.capacity || 0, n.sources.reduce((a, x) => a + Math.floor(x.perRpm * own(x) * (x.capMult || 1)), 0));
+    n.stopped = !!STOPPED[n.status] && n.users.length > 0;
+    for (const c of n.cogs) {
+      c.inExp = n.rpm > 0 && c.inRpm > 0 ? log2(c.inRpm / n.rpm) : 0;
+      c.outExp = c.inExp + log2(c.ratio);
+      c.users = [];
+    }
+    for (const m of n.users) {
+      const c = n.cogs.find(c => Math.abs(c.outExp - m.exp) < 0.02);
+      m.cog = c || null;
+      if (c) c.users.push(m);
+      m.rpmFree = n.r0 * Math.pow(2, m.exp);                         // what it turns at once the network runs freely
+    }
+    const stressOf = ms => ms.reduce((a, m) => a + Math.ceil(m.perRpm * m.rpmFree), 0);
+    n.needFree = stressOf(n.users);
+    for (const c of n.cogs) {
+      if (!c.users.length || n.r0 <= 0) continue;
+      c.base = n.r0 * Math.pow(2, c.inExp);
+      c.fix = bestRatio(pw, c.base, c.users, stressOf(n.users.filter(m => m.cog !== c)), n.cap, c.level);
+      for (const m of c.users) m.rpmAfter = c.base * c.fix.ratio;
+    }
+    // machines on the source shaft itself (no cog in between): what a new Speed Cogs box would do
+    const loose = n.users.filter(m => !m.cog);
+    if (loose.length && n.r0 > 0) {
+      const base = n.r0 * Math.pow(2, loose[0].exp);
+      n.newCog = { users: loose, base, fix: bestRatio(pw, base, loose, stressOf(n.users.filter(m => m.cog)), n.cap, 0) };
+    }
+  }
+  const free = machines.filter(m => !m.source && !byId.has(m.net));
+  return { pw, nets, machines, free };
+}
+
+/** How to get more capacity on a shaft: another source, or tenders where a water wheel turns it. */
+const moreWord = n => n.sources.some(x => /water/i.test(x.id + x.name)) ? 'tenders on the water wheel, or another source on this shaft,' : 'another source on this shaft';
+
+/** What to do first, most output gained first; the stage the production line waits on counts double. */
+function powerPriorities(s, a) {
+  const hot = NECK_STAGE[s.plan && s.plan.bottleneck];
+  const weight = ms => Math.max(1, ...ms.map(m => m.stage === hot ? 2 : 1));
+  const neck = ms => ms.some(m => m.stage === hot) ? ' <span class="badge hot">bottleneck</span>' : '';
+  const gainOf = (ms, after) => ms.reduce((g, m) => g + Math.max(0, speedAt(m, after(m)) - m.speed) / topSpeed(m), 0);
+  const out = [];
+  for (const n of a.nets) {
+    for (const c of n.cogs) {
+      const f = c.fix;
+      if (!f) continue;
+      const change = Math.abs(f.ratio - c.ratio) > 1e-6;
+      const gain = gainOf(c.users, m => m.rpmAfter);
+      const from = c.users[0], rpmNow = n.stopped ? 0 : from.rpm, rpmNew = from.rpmAfter;
+      let text = `${n.label}: ${rpmText(rpmNow)} now, ${rpmText(rpmNew)} at ${ratioText(f.ratio)}. Speed ${tx('x' + fix(from.speed, 2))} → ${tx('x' + fix(speedAt(from, rpmNew), 2))} of ${tx('x' + fix(topSpeed(from), 2))} at most.`;
+      if (f.level > c.level) text += ` Upgrade these cogs to level ${f.level + 1} first (${num(f.price)} coins).`;
+      if (f.short) text += ` The sources carry no more (${num(n.cap)} of the ${num(f.needCap)} stress that full speed takes): ${moreWord(n)} would take them to the top.`;
+      if (change || n.stopped)
+        out.push({ score: (n.stopped ? 100 : 0) + gain * 40 * weight(c.users) + (f.level > c.level ? -3 : 0), tone: n.stopped ? 'danger' : 'warn', ic: 'i-swap',
+          title: `Set the Speed Cogs before ${listNames(c.users)} from ${ratioText(c.ratio)} to ${ratioText(f.ratio)}${neck(c.users)}`, text });
+      else if (f.short && gain < 0.01) {
+        const s2 = c.users.reduce((g, m) => g + (topSpeed(m) - m.speed) / topSpeed(m), 0);
+        if (s2 > 0.05) out.push({ score: s2 * 25 * weight(c.users), tone: 'info', ic: 'i-build', title: `More power for ${listNames(c.users)}${neck(c.users)}`,
+          text: `${n.label} carries ${num(n.cap)} stress; full speed takes ${num(f.needCap)}: ${moreWord(n)} would get there.` });
+      }
+    }
+    if (n.newCog) {
+      const f = n.newCog.fix, gain = gainOf(n.newCog.users, () => n.newCog.base * f.ratio);
+      if (gain > 0.02 && Math.abs(f.ratio - 1) > 1e-6)
+        out.push({ score: gain * 35 * weight(n.newCog.users) - 2, tone: 'info', ic: 'i-build',
+          title: `A Speed Cogs box at ${ratioText(f.ratio)} before ${listNames(n.newCog.users)}${neck(n.newCog.users)}`,
+          text: `They turn at ${rpmText(n.newCog.base)} straight off the ${n.label}; their top speed comes at ${rpmText(Math.min(...n.newCog.users.map(m => m.rpmCap)))}.` + (f.level > 0 ? ` That ratio needs level ${f.level + 1} cogs.` : '') });
+    }
+    if (n.stopped && !n.cogs.some(c => c.fix))
+      out.push({ score: 100 * weight(n.users), tone: 'danger', ic: 'i-warn', title: `${listNames(n.users)} stand still${neck(n.users)}`,
+        text: `${n.label} is ${STOPPED[n.status]}.` + (n.status === 'Overstressed' ? ` The machines want ${num(n.needFree)} stress, the sources give ${num(n.cap)}: take a machine off, gear it down, or add a source.` : '') });
+  }
+  for (const m of a.free) {
+    const top = topSpeed(m), lost = (top - (isDriven(m) ? 0 : 1)) / top;
+    if (lost > 0.05) out.push({ score: lost * 30 * (m.stage === hot ? 2 : 1), tone: 'info', ic: 'i-build', title: `Put the ${m.name} on a shaft${neck([m])}`,
+      text: isDriven(m) ? `It runs only by hand or crew now; a shaft at ${rpmText(m.rpmCap)} works it at ${tx('x' + fix(top, 2))} on its own.` : `It works at ${tx('x1')} now, up to ${tx('x' + fix(top, 2))} at ${rpmText(m.rpmCap)}.` });
+  }
+  return out.sort((x, y) => y.score - x.score);
+}
+
+function renderPrio(el, s) {
+  const a = analysePower(s);
+  if (!a || !a.machines.some(m => !m.source)) {
+    el.innerHTML = WAIT(a ? 'No machine sits on a shaft yet. Build a Treadwheel, Hand Crank or Nile Water Wheel and run a shaft to a machine with a socket.' : 'No power grid in this world yet.');
+    $('#prioNote').textContent = '';
+    return;
+  }
+  const list = powerPriorities(s, a);
+  const hot = NECK_STAGE[s.plan && s.plan.bottleneck];
+  $('#prioNote').textContent = hot ? `the production line waits on ${STAGE_WORD[hot] || hot.toLowerCase()}` : '';
+  el.innerHTML = list.length ? `<div class="prio">${list.slice(0, 6).map((x, i) => `<div class="status pr"><span class="rank">${i + 1}</span>${icon(x.ic, 'tone-' + x.tone)}<div><b>${x.title}</b><span>${x.text}</span></div></div>`).join('')}</div>`
+    : note('good', 'i-good', 'Every machine on a shaft runs at its top speed', 'More output now comes from more machines or more sources, not from the cogs.');
+}
+
+// over its top, but the next 0.25 step down on its cog would fall below the top: nothing better to set
+function closeAbove(m, n) {
+  const c = (n.cogs || []).find(c => Math.abs(c.outRpm - m.rpm) < 0.01);
+  return !!c && m.rpm - c.inRpm * 0.25 < m.rpmCap - 0.01;
+}
+function renderMachines(el, s) {
+  const a = analysePower(s);
+  const ms = a ? a.machines.filter(m => !m.source) : [];
+  $('#machNote').textContent = ms.length ? `${ms.length} on sockets` : '';
+  if (!ms.length) { el.innerHTML = WAIT('No powered machines yet.'); return; }
+  const hot = NECK_STAGE[s.plan && s.plan.bottleneck];
+  const netOf = new Map(a.nets.map(n => [n.id, n]));
+  const rows = ms.map(m => {
+    const n = netOf.get(m.net), top = topSpeed(m), now = n && n.stopped ? (isDriven(m) ? 0 : 1) : m.speed;
+    const pct = top > 0 ? Math.min(100, now / top * 100) : 0;
+    let state, tone;
+    if (!n) { state = 'not on a shaft'; tone = 'info'; }
+    else if (n.stopped) { state = n.status === 'Overstressed' ? 'network overloaded' : 'network stopped'; tone = 'danger'; }
+    else if (isDriven(m) && m.rpm < (m.minRpm || 0)) { state = 'too slow to run'; tone = 'danger'; }
+    else if (m.rpm > m.rpmCap + 0.01 && !closeAbove(m, n)) { state = `${rpmText(m.rpm - m.rpmCap)} past its top: wasted stress`; tone = 'warn'; }
+    else if (m.rpm > m.rpmCap + 0.01) { state = 'top speed (one cog step down is slower)'; tone = 'good'; }
+    else if (m.rpm >= m.rpmCap - 0.01) { state = 'top speed'; tone = 'good'; }
+    else { state = `${fix(pct, 0)}% of its top speed`; tone = pct < 60 ? 'warn' : 'gold'; }
+    const after = m.rpmAfter != null && Math.abs(m.rpmAfter - m.rpm) > 0.01 ? ` <span class="faint">→ ${rpmText(m.rpmAfter)}</span>` : '';
+    return `<tr${m.stage === hot ? ' class="hot"' : ''}>
+      <td><b style="font-weight:650">${esc(m.name)}</b>${m.stage === hot ? ' <span class="badge hot">bottleneck</span>' : ''}<div class="d">${esc(STAGE_WORD[m.stage] || (m.stage || '').toLowerCase())}${n ? ' · ' + esc(n.label) : ''}</div></td>
+      <td class="r num">${n && n.stopped ? '0 rpm' : rpmText(m.rpm)}${after}<div class="d">top at ${rpmText(m.rpmCap)}</div></td>
+      <td class="r num" ${tipAttr(m.name + ' speed', `${tx('x' + fix(now, 2))} now, ${tx('x' + fix(top, 2))} at ${rpmText(m.rpmCap)} or more` + (isDriven(m) ? ' (power drives it: 0 without)' : ' (power boosts it: x1 without)'))}>${tx('x' + fix(now, 2))} <span class="faint">/ ${tx('x' + fix(top, 2))}</span><div class="meter ${tone === 'good' ? 'ok' : ''}"><i style="width:${pct}%"></i></div></td>
+      <td><span class="tone-${tone}">${esc(state)}</span><div class="d">${num(n && !n.stopped ? m.stress : 0)} stress · ${m.perRpm} a rpm</div></td></tr>`;
+  }).join('');
+  el.innerHTML = `<table class="mach"><thead><tr><th>Machine</th><th class="r">Turning</th><th class="r">Speed</th><th>State</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function renderNets(el, s) {
+  const a = analysePower(s);
+  if (!a || !a.nets.length) { el.innerHTML = WAIT('No shafts yet.'); $('#netNote').textContent = ''; return; }
+  const pw = a.pw;
+  $('#netNote').textContent = `cogs up to ${ratioText(pw.cogMaxRatio[Math.min(pw.cogLevelNow, pw.cogMaxRatio.length - 1)])} at the level you can buy`;
+  el.innerHTML = a.nets.map(n => {
+    const load = n.cap > 0 ? Math.min(100, (n.stopped ? n.needFree : n.usage) / n.cap * 100) : 0;
+    const tone = n.stopped ? 'danger' : n.limited ? 'warn' : 'good';
+    const word = n.stopped ? STOPPED[n.status] : n.limited ? `slowed to ${rpmText(n.rpm)} of ${rpmText(n.r0)}: the load is at its limit` : n.governed ? 'held at the top rpm' : `running at ${rpmText(n.rpm)}`;
+    const cogs = n.cogs.map(c => {
+      const f = c.fix, change = f && Math.abs(f.ratio - c.ratio) > 1e-6;
+      return `<div class="cog"><span>${icon('i-swap')}Speed Cogs <b>${ratioText(c.ratio)}</b> <span class="faint">level ${c.level + 1} · ${ratioText(c.minRatio)}–${ratioText(c.maxRatio)}</span></span>
+        <span class="faint num">${rpmText(c.inRpm)} → ${rpmText(c.outRpm)}</span>
+        ${f ? `<span class="${change ? 'tone-gold' : 'tone-good'}">${change ? 'set ' + ratioText(f.ratio) + (f.level > c.level ? ` (level ${f.level + 1}: ${num(f.price)} coins)` : '') : 'right as it is'}</span>` : '<span class="faint">nothing behind it</span>'}</div>`;
+    }).join('');
+    return `<div class="net">
+      <div class="nh"><b>${esc(n.label)}</b><span class="tone-${tone}">${esc(word)}</span></div>
+      <div class="faint">${n.sources.map(x => `${esc(x.name)} ${rpmText(x.rpm || x.nominalRpm)}${x.capMult > 1.001 ? ' · tenders ' + tx('x' + fix(x.capMult, 2)) : ''}`).join(' · ') || 'no source'}${n.users.length ? ' → ' + esc(listNames(n.users)) : ''}</div>
+      <div ${tipAttr(n.label + ' load', `${num(n.stopped ? n.needFree : n.usage)} of ${num(n.cap)} stress` + (n.stopped ? ' wanted: more than the sources give' : ''))}><div class="meter ${tone === 'good' ? 'ok' : ''} ${tone === 'danger' ? 'bad' : ''}"><i style="width:${load}%"></i></div>
+        <div class="cap"><span>load</span><span class="num">${num(n.stopped ? n.needFree : n.usage)} / ${num(n.cap)} stress</span></div></div>
+      ${cogs}</div>`;
+  }).join('');
+}
+
+// ---- the calculator: one source, one kind of machine, one Speed Cogs box between
+const calc = { src: '', rpm: null, k: null, mult: 1, mach: '', n: 1, level: 0 };
+// start from the first live shaft: its source, rpm, tenders, its first machine kind and the cogs on it
+function seedCalc(s, srcs, users) {
+  const a = analysePower(s);
+  const n = a && a.nets.find(n => n.sources.length && n.users.length);
+  if (!n) { if (a) calc.seeded = true; return; }
+  calc.seeded = true;
+  const src = n.sources[0], m = n.users[0];
+  if (!srcs.find(x => x.id === src.id) || !users.find(x => x.id === m.id)) return;
+  calc.src = src.id; calc.rpm = src.rpm || src.nominalRpm || null; calc.k = src.perRpm || null;
+  calc.mult = +(src.capMult || 1).toFixed(2); calc.mach = m.id;
+  calc.n = n.users.filter(u => u.id === m.id).length || 1;
+  if (n.cogs.length) calc.level = n.cogs[0].level;
+}
+function renderCalc(el, s) {
+  const pw = s.power;
+  if (!pw || !pw.specs || !pw.specs.length) { el.innerHTML = WAIT('The calculator needs the game\'s machine numbers: they arrive once a world with the power grid is loaded.'); return; }
+  const srcs = pw.specs.filter(x => x.source), users = pw.specs.filter(x => !x.source);
+  if (!calc.seeded) seedCalc(s, srcs, users);
+  if (!srcs.find(x => x.id === calc.src)) { calc.src = srcs[0] ? srcs[0].id : ''; calc.rpm = calc.k = null; }
+  if (!users.find(x => x.id === calc.mach)) calc.mach = users[0] ? users[0].id : '';
+  const opt = (xs, v) => xs.map(x => `<option value="${esc(x.id)}"${x.id === v ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
+  const lv = pw.cogMaxRatio.map((r, i) => `<option value="${i}"${i === calc.level ? ' selected' : ''}>level ${i + 1} · up to ${ratioText(r)}</option>`).join('');
+  el.innerHTML = `<div class="calc">
+    <label>Source<select data-c="src">${opt(srcs, calc.src)}</select></label>
+    <label>Its rpm<input data-c="rpm" type="number" min="0.25" step="0.25"></label>
+    <label>Capacity a rpm<input data-c="k" type="number" min="1" step="1"></label>
+    <label>Tenders / crew ×<input data-c="mult" type="number" min="1" step="0.05" value="${calc.mult}"></label>
+    <label>Machine<select data-c="mach">${opt(users, calc.mach)}</select></label>
+    <label>How many<input data-c="n" type="number" min="1" step="1" value="${calc.n}"></label>
+    <label>Your cogs<select data-c="level">${lv}</select></label>
+  </div><div id="calcOut"></div>`;
+  const sync = () => {
+    const sp = srcs.find(x => x.id === calc.src);
+    if (sp && calc.rpm == null) calc.rpm = /tread/i.test(sp.id + sp.name) ? 28 : sp.baseRpm;
+    if (sp && calc.k == null) calc.k = sp.perRpm;
+    $('[data-c=rpm]', el).value = calc.rpm;
+    $('[data-c=k]', el).value = calc.k;
+    calcOut($('#calcOut', el), pw, srcs, users);
+  };
+  el.querySelectorAll('[data-c]').forEach(inp => inp.addEventListener('input', () => {
+    const k = inp.dataset.c;
+    calc[k] = k === 'src' || k === 'mach' ? inp.value : +inp.value;
+    if (k === 'src') calc.rpm = calc.k = null;
+    sync();
+  }));
+  sync();
+}
+function calcOut(el, pw, srcs, users) {
+  const sp = srcs.find(x => x.id === calc.src), m = users.find(x => x.id === calc.mach);
+  if (!sp || !m || !(calc.rpm > 0) || !(calc.k > 0) || !(calc.n >= 1)) { el.innerHTML = ''; return; }
+  const n = Math.floor(calc.n), S = calc.rpm, C = Math.floor(calc.k * S * Math.max(1, calc.mult));
+  const many = Array.from({ length: n }, () => m);
+  const f = bestRatio(pw, S, many, 0, C, calc.level);
+  const rpm = S * f.ratio, sp1 = speedAt(m, rpm), top = topSpeed(m), stress = n * Math.ceil(m.perRpm * rpm);
+  const atTop = Math.floor(C / (m.perRpm * m.rpmCap));
+  const rows = [
+    ['Set the Speed Cogs to', ratioText(f.ratio), f.level > calc.level ? `needs level ${f.level + 1} cogs: ${num(f.price)} coins` : `${ratioText(pw.cogMinRatio[calc.level])}–${ratioText(pw.cogMaxRatio[calc.level])} at your level`],
+    ['Each machine turns at', rpmText(rpm), `its top speed comes at ${rpmText(m.rpmCap)}`],
+    ['Speed', tx('x' + fix(sp1, 2)) + ' of ' + tx('x' + fix(top, 2)), fix(sp1 / top * 100, 0) + '% of the most it can do'],
+    ['Load', `${num(stress)} / ${num(C)} stress`, f.fits ? 'fits' : 'too much: the shaft stops'],
+    ['At top speed this source drives', atTop + ' ' + (atTop === 1 ? m.name : m.name + 's'), `${m.perRpm} stress a rpm each, ${num(C)} in all`],
+  ];
+  el.innerHTML = `<dl class="kv">${rows.map(([k, v, d]) => `<div><dt>${esc(k)}<small>${d}</small></dt><dd class="num">${v}</dd></div>`).join('')}</dl>` +
+    (f.short ? note('warn', 'i-warn', 'The source is the limit', `${n} ${n === 1 ? m.name : m.name + 's'} at full speed take ${num(f.needCap)} stress; this source gives ${num(C)}. Fewer machines on it, tenders, or a second source.`) : '');
 }
 
 poll();

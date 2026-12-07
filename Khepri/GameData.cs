@@ -192,7 +192,18 @@ namespace Khepri
                 });
             }
 
+            try { s.power = PowerRead.Read(RoleOf, shop.Catalog.items); }
+            catch (Exception e) { s.power = null; PowerError(e); }
+
             return s;
+        }
+
+        private float _powerErrorAt = -100f;
+        private void PowerError(Exception e)
+        {
+            if (Time.unscaledTime - _powerErrorAt < 60f) return;
+            _powerErrorAt = Time.unscaledTime;
+            Debug.LogWarning("[Khepri] Reading the power grid failed: " + e.Message);
         }
 
         private static Snapshot Fail(Snapshot s, string why)

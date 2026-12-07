@@ -85,6 +85,7 @@ namespace Khepri
         {
             HandleKeys();
             _lines.Clear();
+            _scribe.HostLimit(IsHost());       // the server's carve limit stays raised for as long as you host
 
             PlayerActions actor = LocalActor();
             if (actor == null)

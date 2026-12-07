@@ -12,8 +12,9 @@ namespace Khepri
     /// Strokes go through the game's own DevDraw → ClientAddStroke path and the server scores them
     /// itself, so this works the same as host or client.
     /// The engraving archive allows each player a few carvings a minute (token bucket, default
-    /// 6/min, burst 3). Khepri mirrors that bucket and waits instead of being refused; as host it
-    /// can raise the server's own limit while it scribes (restored when you leave the bench).
+    /// 6/min, burst 3). Khepri mirrors that bucket and waits instead of being refused. As host it
+    /// raises the server's own limit for everyone for as long as you host (HostLimit), and its own
+    /// pauses shrink to a frame or two, since strokes, Finish and the next glyph arrive at once.
     /// </summary>
     internal sealed class ScribeBot
     {
@@ -23,6 +24,7 @@ namespace Khepri
         private EngraveMode _mode;
         private float _readyAt;          // short pause after entering / after each carve
         private float _finishAt = -1f;   // finish on a later frame than the strokes
+        private int _traceFrame;
         private float _retryAt;
         private int _lastQuality = -1;
         private int _carved;
@@ -34,7 +36,7 @@ namespace Khepri
         // host: raised server limit, restored on Release
         private EngraveTuning _boosted;
         private float _origRate, _origBurst;
-        private const float BoostRate = 600f, BoostBurst = 60f;
+        private const float BoostRate = 6000f, BoostBurst = 600f;
 
         public ScribeBot(BotSettings s, Action<string> log)
         {
@@ -47,26 +49,20 @@ namespace Khepri
             if (!(mode is EngraveMode em) || em.Ended)
             {
                 _mode = null;
-                Release();
                 return null;
             }
             float now = Time.unscaledTime;
+            bool fast = _boosted != null;       // host with the limit raised: everything arrives at once
             if (_mode != em)
             {
                 _mode = em;
-                _readyAt = now + 0.6f;
+                _readyAt = now + (fast ? 0.05f : 0.6f);
                 _finishAt = -1f;
                 _carved = 0;
                 _lastQuality = -1;
             }
-            if (!on)
-            {
-                Release();
-                return Line.Off("Scribing");
-            }
+            if (!on) return Line.Off("Scribing");
             EngraveTuning tun = EngravingRegistry.Active != null ? EngravingRegistry.Active.Tuning : null;
-            if (S.ScribeHostNoLimit && BotCore.IsHost()) Boost(tun);
-            else Release();
             float rate = tun != null ? Mathf.Max(0.1f, tun.createsPerMinute) : 6f;
             float burst = tun != null ? Mathf.Max(1f, tun.createBurst) : 3f;
             if (_tokens < 0f) { _tokens = burst; _tokenTime = now; }
@@ -86,7 +82,7 @@ namespace Khepri
             if (em.CarvedThisVisit > _carved)
             {
                 _carved = em.CarvedThisVisit;
-                _readyAt = now + 0.5f;
+                _readyAt = now + (fast ? 0.02f : 0.5f);
                 tally = $" · {_carved} carved, last {_lastQuality}%";
             }
 
@@ -96,7 +92,7 @@ namespace Khepri
             EngraveDrawing doc = em.Doc;
             if (_finishAt > 0f)
             {
-                if (now < _finishAt) return Line.Active("Scribing", $"traced {pattern} · {em.Quality}%{tally}", em.Quality / 100f);
+                if (now < _finishAt || Time.frameCount <= _traceFrame) return Line.Active("Scribing", $"traced {pattern} · {em.Quality}%{tally}", em.Quality / 100f);
                 _finishAt = -1f;
                 _lastQuality = em.Quality;
                 if (em.DevFinishAnyway()) _tokens = Mathf.Max(0f, _tokens - 1f);
@@ -128,8 +124,20 @@ namespace Khepri
             int q = Trace(em);
             _traced = q >= 0;
             if (q < 0) return Line.Warn("Scribing", "couldn't read this glyph - carve it yourself" + tally);
-            _finishAt = now + 0.25f;
+            _finishAt = now + (fast ? 0f : 0.25f);
+            _traceFrame = Time.frameCount;
             return Line.Active("Scribing", $"traced {pattern} · {q}%{tally}", q / 100f);
+        }
+
+        /// <summary>
+        /// Every frame: as host (with Scribe.HostNoLimit) the archive's carve limit stays raised for every player
+        /// for as long as you host; otherwise the game's own limit is put back.
+        /// </summary>
+        public void HostLimit(bool host)
+        {
+            EngraveTuning tun = EngravingRegistry.Active != null ? EngravingRegistry.Active.Tuning : null;
+            if (S.ScribeHostNoLimit && host && tun != null) Boost(tun);
+            else Release();
         }
 
         private void Boost(EngraveTuning t)
@@ -141,15 +149,14 @@ namespace Khepri
             _origBurst = t.createBurst;
             t.createsPerMinute = Mathf.Max(_origRate, BoostRate);
             t.createBurst = Mathf.Max(_origBurst, BoostBurst);
-            _log($"Scribe: host carve limit raised ({_origRate:0}/min -> {t.createsPerMinute:0}/min) while scribing.");
+            _log($"Scribe: host carve limit raised for everyone ({_origRate:0}/min -> {t.createsPerMinute:0}/min) while you host.");
         }
 
         /// <summary>Restores the server's carve limit (host).</summary>
         public void Release()
         {
             if (_boosted == null) return;
-            _boosted.createsPerMinute = _origRate;
-            _boosted.createBurst = _origBurst;
+            if (_boosted != null && _boosted) { _boosted.createsPerMinute = _origRate; _boosted.createBurst = _origBurst; }
             _boosted = null;
         }
 
